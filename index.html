@@ -579,6 +579,27 @@ main{padding-left:12px;padding-right:12px}
 }
 @media(max-width:380px){.slide h2{font-size:20px}.slide{padding:18px 14px;min-height:200px}.slide img{max-height:158px}}
 
+/* Tracking + trust + mobile polish */
+.trackpage{max-width:680px}
+.trackform{background:#fff;border:1px solid #f3e2d3;border-radius:18px;padding:18px;box-shadow:0 6px 20px rgba(34,34,34,.06);display:grid;gap:12px}
+.trackform input{min-height:50px;font-size:16px}
+.trackform .btn{min-height:52px;border:none;border-radius:13px;font-size:16px;font-weight:800;color:#fff;cursor:pointer}
+.trackresult{margin-top:16px;border-radius:18px}
+.trackhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.statuspill{background:#FFF3E8;color:#c2410c;border:1px solid #fed7aa;font-weight:800;font-size:13px;border-radius:999px;padding:4px 13px;white-space:nowrap}
+.trackbar{height:9px;background:#f3f4f6;border-radius:999px;overflow:hidden;margin:14px 0 10px}
+.trackbar i{display:block;height:100%;background:linear-gradient(90deg,#FF6B00,#ff8533);border-radius:999px;transition:width .4s ease}
+.tracknote{background:#FFF7F0;border:1px solid #fed7aa;border-radius:12px;padding:11px 13px;font-size:14px;color:#374151;margin-bottom:6px}
+.timeline .tstep{display:flex;gap:11px;align-items:flex-start;padding:7px 0;color:#9ca3af}
+.timeline .tstep .dot{width:15px;height:15px;border-radius:50%;background:#e5e7eb;flex:none;margin-top:3px;border:3px solid #fff;box-shadow:0 0 0 1.5px #e5e7eb}
+.timeline .tstep.done{color:#222;font-weight:700}
+.timeline .tstep.done .dot{background:#FF6B00;box-shadow:0 0 0 1.5px #fed7aa}
+.trackhelp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.trackhelp .btn{text-align:center;padding:13px;border-radius:12px;font-weight:800;color:#fff}
+.trustpoints{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:520px;margin:0 auto 16px;text-align:left}
+.trustpoints span{background:#fff;border:1px solid #fed7aa;border-radius:11px;padding:9px 11px;font-size:13px;font-weight:700;color:#374151}
+@media(max-width:640px){.trustpoints{grid-template-columns:1fr}.trackhelp{grid-template-columns:1fr 1fr}button,.chip,.navcat{min-height:42px}input,select{font-size:16px}}
+
 </style>
 </head>
 <body>
@@ -910,7 +931,7 @@ function homeHTML(){
  const homeRevs=DB.reviews.slice().reverse().slice(0,6);
  const reviewsHTML=secHead('💬 Customer Reviews')+(homeRevs.length
   ?'<div class="revgrid">'+homeRevs.map(r=>{const pr=prod(r.productId);return '<div class="revcard"><div class="revstars">'+'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))+'</div><p>'+esc(r.comment||'')+'</p><b>'+esc(r.name||'Customer')+'</b>'+(pr?'<span>'+esc(pr.name)+'</span>':'')+'</div>';}).join('')+'</div>'
-  :'<div class="revempty"><b>⭐⭐⭐⭐⭐</b><p>No reviews yet. Order your favourite product and be our first reviewer!</p><button class="btn" onclick="go(\'shop\')">Shop Now</button></div>');
+  :'<div class="revempty"><b>⭐⭐⭐⭐⭐</b><p>No reviews yet — we only publish real customer reviews. Order with confidence:</p><div class="trustpoints"><span>✅ Check product before you pay</span><span>💵 Cash on Delivery</span><span>↩️ Easy return for damaged/wrong items</span><span>📞 Phone confirmation before dispatch</span></div><button class="btn" onclick="go(\'shop\')">Shop Now</button></div>');
  return slider
  +'<main id="products">'
  +'<div class="truststrip"><div><b>💵</b><span>Cash on Delivery</span></div><div><b>🚚</b><span>Home Delivery</span></div><div><b>↩️</b><span>Easy Return</span></div><div><b>⚡</b><span>No Account Needed</span></div></div>'
@@ -1212,8 +1233,8 @@ function showOrderSuccess(order){
  window.scrollTo(0,0);
 }
 function trackHTML(){
- return '<main><h2>Order Tracking</h2><p class="info" style="margin-bottom:12px">No account needed — use your Order ID and phone number.</p>'
- +'<form onsubmit="trackOrder();return false;">'
+ return '<main class="trackpage"><h2>📦 Order Tracking</h2><p class="info" style="margin-bottom:12px">No account needed — use your Order ID and phone number.</p>'
+ +'<form class="trackform" onsubmit="trackOrder();return false;">'
  +'<label>Order Number *<input id="trId" required placeholder="e.g. MH-XXXX"></label>'
  +'<label>Mobile Number *<input id="trPhone" required inputmode="tel" placeholder="Mobile number used for the order"></label>'
  +'<button class="btn" type="submit">Track Order</button></form>'
@@ -1238,8 +1259,12 @@ function trackOrder(){
  const histList='<h3 style="margin-top:14px">Status History</h3><div class="timeline">'
   +history.map(h=>'<div class="tstep done"><span class="dot"></span><span>'+esc(STATUS_LABEL[h.status]||h.status)+' <span class="small">· '+fmtTime(h.at)+'</span></span></div>').join('')+'</div>';
  const c=o.customer||{};
- el.innerHTML='<div class="panel"><h3>Order '+esc(o.id)+'</h3>'
- +'<p class="small">Date: '+fmtTime(o.date)+' · Status: <b>'+esc(STATUS_LABEL[o.status]||o.status)+'</b></p>'
+ const pct=o.status==='Delivered'?100:(o.status==='Cancelled'||o.status==='Returned'?0:Math.round(((FLOW_STATUSES.indexOf(o.status)+1)/FLOW_STATUSES.length)*100));
+ const est=new Date(new Date(o.date).getTime()+3*24*60*60*1000);
+ el.innerHTML='<div class="panel trackresult"><div class="trackhead"><h3>Order '+esc(o.id)+'</h3><span class="statuspill">'+esc(STATUS_LABEL[o.status]||o.status)+'</span></div>'
+ +'<p class="small">Ordered: '+fmtTime(o.date)+'</p>'
+ +'<div class="trackbar"><i style="width:'+pct+'%"></i></div>'
+ +(o.status==='Delivered'?'<p class="tracknote">✅ Delivered. Thank you for shopping with MegaHaat!</p>':(o.status==='Cancelled'||o.status==='Returned'?'<p class="tracknote">Need help with this order? Contact us below.</p>':'<p class="tracknote">🚚 Estimated delivery by <b>'+est.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+'</b> · Pay <b>'+tk(o.total)+'</b> cash on delivery.</p>'))
  +'<div class="timeline">'+steps+'</div>'+histList
  +'<h3>Delivery Info</h3><p class="small" style="font-size:14px;color:#374151">'+esc(c.name||'')+'<br>'
  +esc(c.address||'')+(c.upazila?', '+esc(c.upazila):'')+(c.district?', '+esc(c.district):'')
@@ -1248,7 +1273,8 @@ function trackOrder(){
  +'<div class="total"><div><span>Subtotal</span><b>'+tk(o.subtotal)+'</b></div>'
  +'<div><span>Delivery</span><b>'+tk(o.delivery)+'</b></div>'
  +(o.discount?'<div><span>Discount</span><b>− '+tk(o.discount)+'</b></div>':'')
- +'<div><span>Total (COD)</span><b>'+tk(o.total)+'</b></div></div></div>';
+ +'<div><span>Total (COD)</span><b>'+tk(o.total)+'</b></div></div>'
+ +'<div class="trackhelp"><a class="btn" href="https://wa.me/'+WA+'" target="_blank" rel="noopener">WhatsApp Support</a><a class="btn btn2" href="tel:+8801964182265">Call Us</a></div></div>';
 }
 // ---------- Policies ----------
 function policyWrap(title,body){

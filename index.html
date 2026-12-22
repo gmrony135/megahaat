@@ -1063,5 +1063,219 @@ save();routeFromHash();
 (function(){let mi=0;setInterval(()=>{const e=document.getElementById('annMsg');if(!e)return;const msgs=[settings().announcement||DEFAULT_SETTINGS.announcement,'Guest Checkout — No Account Needed'];mi=(mi+1)%msgs.length;e.style.opacity=0;setTimeout(()=>{e.textContent=msgs[mi];e.style.opacity=1;},300);},4000);})();
 
 </script>
+<script type="module">
+/* MegaHaat Firebase Phase-2 (shop): guest checkout unchanged, local fallback always. */
+(function(){
+'use strict';
+var FB_CONFIG={apiKey:"AIzaSyDwHVkaI_fRjn5JTV9flzccIacFqrSG1so",authDomain:"megamart-ecommerce-site.firebaseapp.com",projectId:"megamart-ecommerce-site",storageBucket:"megamart-ecommerce-site.firebasestorage.app",messagingSenderId:"1077617785283",appId:"1:1077617785283:web:8da76928c584fb97d46576"};
+var fb=null,pendingOrderWrite=null;
+var resolveInit;var initP=new Promise(function(r){resolveInit=r;});
+window.MH_FIREBASE={state:'loading',ready:null};
+function iso(v){
+ try{
+  if(!v)return null;
+  if(typeof v==='string')return v;
+  if(v instanceof Date)return v.toISOString();
+  if(typeof v.toDate==='function')return v.toDate().toISOString();
+  if(typeof v.seconds==='number')return new Date(v.seconds*1000).toISOString();
+ }catch(e){}
+ return null;
+}
+function withTimeout(p,ms){return Promise.race([p,new Promise(function(r){setTimeout(function(){r(null);},ms);})]);}
+async function loadRemote(){
+ var F=fb.fs,db=fb.db,changed=false;
+ var jobs=[
+  F.getDocs(F.query(F.collection(db,'products'),F.where('active','==',true))),
+  F.getDocs(F.collection(db,'categories')),
+  F.getDocs(F.collection(db,'banners')),
+  F.getDoc(F.doc(db,'settings','store')),
+  F.getDocs(F.collection(db,'reviews'))
+ ];
+ var res=await Promise.allSettled(jobs);
+ try{
+  if(res[1].status==='fulfilled'&&!res[1].value.empty){
+   var cats=res[1].value.docs.map(function(d){var c=d.data()||{};return{id:d.id,name:c.name||d.id,emoji:c.emoji||c.icon||'🏷️'};});
+   var merged=CATEGORIES.map(function(c){return{id:c.id,name:c.name,emoji:c.emoji};});
+   cats.forEach(function(c){if(!merged.some(function(x){return x.id===c.id;}))merged.push(c);});
+   DB.categories=merged;changed=true;
+  }
+ }catch(e){console.warn('[MegaHaat Firebase] categories',e);}
+ try{
+  if(res[0].status==='fulfilled'&&!res[0].value.empty){
+   DB.products=res[0].value.docs.map(function(d){
+    var p=Object.assign({},d.data()||{});
+    p.id=d.id;
+    p.category=mapCategoryId(p.category||p.categoryId||'',DB.categories);
+    p.categoryId=p.category;
+    if(!Array.isArray(p.images)||!p.images.length)p.images=[p.image||'IMG_SWEAT'];
+    p.image=p.images[0];
+    p.createdAt=iso(p.createdAt)||iso(p.date)||new Date().toISOString();
+    if(p.sellerId===undefined)p.sellerId=null;
+    if(p.storeId===undefined)p.storeId=null;
+    return p;
+   });
+   changed=true;
+  }
+ }catch(e){console.warn('[MegaHaat Firebase] products',e);}
+ try{
+  if(res[2].status==='fulfilled'&&!res[2].value.empty){
+   var banners=res[2].value.docs.map(function(d){return Object.assign({id:d.id},d.data()||{});})
+     .filter(function(b){return b.active!==false&&b.title;});
+   if(banners.length){DB.banner={title:banners[0].title,subtitle:banners[0].subtitle||'',image:banners[0].image||''};changed=true;}
+  }
+ }catch(e){console.warn('[MegaHaat Firebase] banners',e);}
+ try{
+  if(res[3].status==='fulfilled'&&res[3].value.exists()){
+   var s=res[3].value.data()||{};
+   if(Number(s.deliveryInside)>0){DB.settings.deliveryInside=Number(s.deliveryInside);changed=true;}
+   if(Number(s.deliveryOutside)>0){DB.settings.deliveryOutside=Number(s.deliveryOutside);changed=true;}
+   ['storeName','phone','announcement'].forEach(function(k){
+    if(typeof s[k]==='string'&&s[k].trim()){DB.settings[k]=s[k].trim();changed=true;}
+   });
+  }
+ }catch(e){console.warn('[MegaHaat Firebase] settings',e);}
+ try{
+  if(res[4].status==='fulfilled'&&!res[4].value.empty){
+   var remote=res[4].value.docs.map(function(d){
+    var r=d.data()||{};var dt=iso(r.createdAt);
+    return{id:d.id,productId:r.productId||'',name:r.customerName||r.name||'Customer',
+     rating:Math.max(1,Math.min(5,Number(r.rating)||5)),comment:r.comment||'',
+     date:(typeof r.date==='string'&&r.date)?r.date:(dt?new Date(dt).toLocaleDateString('en-GB'):'')};
+   }).filter(function(r){return r.productId;});
+   var byId={};DB.reviews.forEach(function(r){byId[r.id]=r;});
+   remote.forEach(function(r){byId[r.id]=r;});
+   DB.reviews=Object.keys(byId).map(function(k){return byId[k];});
+   changed=true;
+  }
+ }catch(e){console.warn('[MegaHaat Firebase] reviews',e);}
+ res.forEach(function(r,i){if(r.status==='rejected')console.warn('[MegaHaat Firebase] load job '+i+' failed',r.reason);});
+ if(changed){
+  try{normalizeDB();save();if(typeof view==='undefined'||view!=='checkout')render();}catch(e){console.warn('[MegaHaat Firebase] apply',e);}
+ }
+}
+async function writeOrder(order){
+ var f=await initP;if(!f)return;
+ try{
+  var F=f.fs,c=order.customer||{};
+  var base={items:order.items,subtotal:order.subtotal,discount:order.discount||0,
+   delivery:order.delivery,total:order.total,status:'Pending',history:order.history,
+   date:order.date,district:c.district||'',upazila:c.upazila||''};
+  await Promise.all([
+   F.setDoc(F.doc(f.db,'orders',order.id),Object.assign({},base,{
+    customerName:c.name||'',customerPhone:c.phone||'',address:c.address||'',
+    notes:c.notes||'',customer:c,coupon:order.coupon||'',deliveryZone:order.deliveryZone||'',
+    createdAt:F.serverTimestamp()})),
+   F.setDoc(F.doc(f.db,'orderTracking',order.id+'_'+(c.phone||'')),Object.assign({},base,{
+    orderId:order.id,createdAt:F.serverTimestamp()}))
+  ]);
+ }catch(e){console.warn('[MegaHaat Firebase] order write failed',e);}
+}
+/* ---- wrap existing flows (originals keep running exactly as before) ---- */
+var origPlaceOrder=window.placeOrder,origShowSuccess=window.showOrderSuccess;
+window.placeOrder=function(e){
+ var before={};DB.orders.forEach(function(o){before[o.id]=1;});
+ var out=origPlaceOrder(e);
+ var order=DB.orders.filter(function(o){return !before[o.id];})[0];
+ if(order)pendingOrderWrite=writeOrder(order);
+ return out;
+};
+window.showOrderSuccess=async function(order){
+ if(pendingOrderWrite){try{await withTimeout(pendingOrderWrite,4000);}catch(e){}pendingOrderWrite=null;}
+ return origShowSuccess(order);
+};
+var origTrack=window.trackOrder;
+window.trackOrder=async function(){
+ var idEl=document.getElementById('trId'),phEl=document.getElementById('trPhone');
+ var id=idEl?idEl.value.trim().toUpperCase():'';
+ var phone=phEl?normalizePhone(phEl.value.trim()):'';
+ var f=await withTimeout(initP,5000);
+ if(f&&id&&phone){
+  try{
+   var snap=await withTimeout(f.fs.getDoc(f.fs.doc(f.db,'orderTracking',id+'_'+phone)),5000);
+   if(snap&&snap.exists()){
+    var d=snap.data()||{};
+    var remote={id:d.orderId||id,date:iso(d.date)||iso(d.createdAt)||new Date().toISOString(),
+     customer:{name:'',phone:phone,address:'',district:d.district||'',upazila:d.upazila||'',notes:''},
+     items:Array.isArray(d.items)?d.items:[],subtotal:Number(d.subtotal)||0,
+     discount:Number(d.discount)||0,delivery:Number(d.delivery)||0,total:Number(d.total)||0,
+     status:d.status||'Pending',
+     history:(Array.isArray(d.history)&&d.history.length?d.history:[{status:d.status||'Pending',at:d.date}])
+       .map(function(h){return{status:h.status,at:iso(h.at)||iso(h.time)||iso(d.date)||new Date().toISOString()};})};
+    var idx=DB.orders.findIndex(function(o){return o.id.toUpperCase()===id&&normalizePhone((o.customer||{}).phone)===phone;});
+    var backup=idx>=0?DB.orders[idx]:null;
+    if(idx>=0)DB.orders[idx]=remote;else DB.orders.push(remote);
+    try{origTrack();}finally{if(idx>=0)DB.orders[idx]=backup;else DB.orders.pop();}
+    return;
+   }
+  }catch(e){console.warn('[MegaHaat Firebase] tracking',e);}
+ }
+ return origTrack();
+};
+var origReview=window.submitReview;
+window.submitReview=function(e){
+ var before={};DB.reviews.forEach(function(r){before[r.id]=1;});
+ var out=origReview(e);
+ var r=DB.reviews.filter(function(x){return !before[x.id];})[0];
+ if(r){(async function(){
+  var f=await initP;if(!f)return;
+  try{await f.fs.setDoc(f.fs.doc(f.db,'reviews',r.id),{productId:r.productId,customerName:r.name,
+   name:r.name,rating:r.rating,comment:r.comment,date:r.date,createdAt:f.fs.serverTimestamp()});}
+  catch(err){console.warn('[MegaHaat Firebase] review write',err);}
+ })();}
+ return out;
+};
+var origNewsletter=window.subscribeNewsletter;
+window.subscribeNewsletter=function(e){
+ var input=document.getElementById('nlEmail');
+ var email=input?input.value.trim():'';
+ var out=origNewsletter(e);
+ if(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){(async function(){
+  var f=await initP;if(!f)return;
+  try{await f.fs.addDoc(f.fs.collection(f.db,'newsletter'),{email:email,source:'MegaHaat Newsletter',createdAt:f.fs.serverTimestamp()});}
+  catch(err){console.warn('[MegaHaat Firebase] newsletter write',err);}
+ })();}
+ return out;
+};
+var origCoupon=window.applyCoupon;
+window.applyCoupon=async function(){
+ var el=document.getElementById('coCoupon');
+ var code=el?el.value.trim().toUpperCase():'';
+ origCoupon();
+ if(!code||appliedCoupon===code)return;
+ var f=await withTimeout(initP,5000);if(!f)return;
+ try{
+  var snap=await withTimeout(f.fs.getDoc(f.fs.doc(f.db,'coupons',code)),5000);
+  if(snap&&snap.exists()){
+   var c=snap.data()||{};
+   if(c.active!==false){
+    DB.coupons=DB.coupons.filter(function(x){return x.code!==code;});
+    DB.coupons.push({code:code,type:c.type==='fixed'?'fixed':'percent',value:Number(c.value)||0,
+     minOrder:Number(c.minOrder)||0,expiry:c.expiry||'',active:true});
+    save();origCoupon();
+   }
+  }
+ }catch(e){console.warn('[MegaHaat Firebase] coupon lookup',e);}
+};
+/* ---- init (never blocks rendering or checkout) ---- */
+window.MH_FIREBASE.ready=(async function(){
+ try{
+  var appMod=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
+  var fsMod=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
+  var app=appMod.initializeApp(FB_CONFIG);
+  fb={app:app,db:fsMod.getFirestore(app),fs:fsMod};
+  window.MH_FIREBASE.state='connected';
+  resolveInit(fb);
+  await loadRemote();
+  window.MH_FIREBASE.state='ready';
+  return true;
+ }catch(e){
+  console.warn('[MegaHaat Firebase] unavailable, local mode continues',e);
+  window.MH_FIREBASE.state='unavailable';
+  resolveInit(null);
+  return false;
+ }
+})();
+})();
+</script>
 </body>
 </html>

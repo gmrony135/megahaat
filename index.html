@@ -465,13 +465,13 @@ footer{background:#222222}
 /* Product action bar: fixed, clean, never overlaps content */
 body:has(.overlay.open) .bottomnav{display:none}
 .mh-product{padding-bottom:96px}
-.mh-product .psticky{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(640px,100%);margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border-top:1px solid #e5e7eb;box-shadow:0 -8px 28px rgba(17,24,39,.13);display:grid;grid-template-columns:52px 1fr 1fr;gap:10px;align-items:stretch;z-index:95}
-.mh-product .psticky .sharebtn{width:52px;min-height:56px;border:1.5px solid #e5e7eb;background:#fff;border-radius:14px;font-size:20px;color:#222}
+.mh-product .psticky{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(640px,100%);margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border-top:1px solid #e5e7eb;box-shadow:0 -8px 28px rgba(17,24,39,.13);display:grid;grid-template-columns:58px 1fr 1fr;gap:10px;align-items:stretch;z-index:95}
+.mh-product .psticky .sharebtn{width:58px;min-height:56px;border:1.5px solid #fed7aa;background:#FFF7F0;border-radius:14px;color:#FF6B00;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:5px 2px}.mh-product .psticky .sharebtn svg{width:21px;height:21px}.mh-product .psticky .sharebtn span{font-size:11px;font-weight:800;color:#222;line-height:1}.mh-product .psticky .sharebtn:active{background:#ffedd5;transform:scale(.97)}
 .mh-product .psticky .addbar{min-height:56px;border-radius:14px;background:#FF6B00;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 8px;white-space:nowrap;line-height:1.15}
 .mh-product .psticky .addbar span:first-child{font-size:15px;font-weight:800}
 .mh-product .psticky .addbar span:last-child{font-size:13px;font-weight:700;opacity:.92}
 .mh-product .psticky .buybar{min-height:56px;border-radius:14px;background:#222222;color:#fff;font-size:16px;font-weight:800;white-space:nowrap;padding:6px 8px}
-@media(max-width:380px){.mh-product .psticky{grid-template-columns:46px 1fr 1fr;gap:8px;padding-left:12px;padding-right:12px}.mh-product .psticky .sharebtn{width:46px}.mh-product .psticky .addbar span:first-child{font-size:14px}.mh-product .psticky .buybar{font-size:15px}}
+@media(max-width:380px){.mh-product .psticky{grid-template-columns:52px 1fr 1fr;gap:8px;padding-left:12px;padding-right:12px}.mh-product .psticky .sharebtn{width:52px}.mh-product .psticky .addbar span:first-child{font-size:14px}.mh-product .psticky .buybar{font-size:15px}}
 
 </style>
 </head>
@@ -666,7 +666,7 @@ let slideIdx=0,slideTimer=null,flashTimerInt=null,touchX=null;
 function slideGo(n){const t=document.getElementById('strack');if(!t||!t.children||!t.children.length)return;const total=t.children.length;slideIdx=((n%total)+total)%total;t.style.transform='translateX(-'+(slideIdx*100)+'%)';document.querySelectorAll('.sdots button').forEach((d,i)=>d.classList.toggle('on',i===slideIdx));}
 function slideAuto(){clearInterval(slideTimer);slideTimer=setInterval(()=>{if(document.getElementById('strack'))slideGo(slideIdx+1);},4200);}
 function flashTick(){const el=document.getElementById('flashTimer');if(!el)return;const now=new Date();const bd=new Date(now.getTime()+(6*60+now.getTimezoneOffset())*60000);const end=new Date(bd);end.setHours(24,0,0,0);let d=Math.max(0,Math.floor((end-bd)/1000));const h=Math.floor(d/3600),m=Math.floor(d%3600/60),sec=d%60;const f=n=>String(n).padStart(2,'0');el.innerHTML='<b>'+f(h)+'</b><i>:</i><b>'+f(m)+'</b><i>:</i><b>'+f(sec)+'</b>';}
-function shareProduct(){const p=prod(curProduct);const data={title:'MegaHaat',text:(p?p.name+' — '+tk(sellPrice(p)):'MegaHaat')+' | Cash on Delivery',url:location.href};if(navigator.share){navigator.share(data).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(data.text+' '+data.url);toast('Link copied');}else toast('Copy this page link to share');}
+function shareProduct(){const p=prod(curProduct);const data={title:'MegaHaat',text:(p?p.name+' — '+tk(sellPrice(p)):'MegaHaat')+' | Cash on Delivery',url:location.origin+location.pathname+'#product/'+encodeURIComponent(p?(p.slug||p.id):'')};if(navigator.share){navigator.share(data).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(data.text+' '+data.url);toast('Link copied');}else toast('Copy this page link to share');}
 function starsHTML(pid){
  const r=DB.reviews.filter(x=>x.productId===pid);
  if(!r.length)return '<div class="small">No reviews yet</div>';
@@ -892,7 +892,7 @@ function renderModal(){
  +'<label>Comment *<textarea id="rvComment" required rows="2" placeholder="How did you like this product?"></textarea></label>'
  +'<button class="btn" type="submit">Submit Review</button></form></section>'
  +(related.length?'<h2>Related Products</h2><div class="grid relatedgrid">'+related.map(cardHTML).join('')+'</div>':'')
- +'<div class="psticky"><button class="sharebtn" onclick="shareProduct()" aria-label="Share">↗</button>'
+ +'<div class="psticky"><button class="sharebtn" onclick="shareProduct()" aria-label="Share product" title="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button>'
  +'<button class="addbar" '+(p.stock<=0?'disabled':'')+' onclick="addToCart(curProduct,selSize,selColor,selQty);closeModal()"><span>Add to Cart</span><span>'+tk(sellPrice(p)*selQty)+'</span></button>'
  +'<button class="buybar" '+(p.stock<=0?'disabled':'')+' onclick="buyNow()">Buy Now</button></div></div>';
 }
@@ -1191,6 +1191,7 @@ function render(){
 }
 function routeFromHash(){
  const h=(location.hash||'#home').slice(1);
+ if(h.indexOf('product/')===0){view='home';render();const key=decodeURIComponent(h.slice(8));const pr=DB.products.find(x=>x.slug===key||x.id===key);if(pr)openProduct(pr.id);return;}
  view=['home','shop','wishlist','checkout','track','return-policy','privacy','terms'].includes(h)?h:'home';
  render();
 }

@@ -504,6 +504,26 @@ footer .fcols p{line-height:1.9}
 footer a{color:#ffb37a}
 @media(max-width:480px){.logo img{height:48px}.truststrip span{font-size:10px}}
 
+/* Premium header + announcement + banner + reviews */
+.annbar{background:linear-gradient(90deg,#222222,#7a3400 55%,#FF6B00);font-size:13px;padding:9px 12px}
+header{box-shadow:0 6px 24px rgba(34,34,34,.08);border-bottom:2px solid #FFF3E8}
+.searchwrap{background:#FFF7F0;border:1.5px solid #fed7aa;min-height:48px}
+.searchwrap:focus-within{border-color:#FF6B00;box-shadow:0 0 0 4px rgba(255,107,0,.14)}
+.iconbtn{border-radius:50%;background:#FFF3E8!important;border:1px solid #fed7aa}
+.slide{min-height:300px}
+@media(max-width:640px){.slide{min-height:230px}}
+.revgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.revgrid{grid-template-columns:repeat(3,1fr)}}
+.revcard{background:#fff;border:1px solid #f3e2d3;border-radius:18px;padding:18px;box-shadow:0 6px 18px rgba(34,34,34,.06)}
+.revstars{color:#FF6B00;font-size:18px;letter-spacing:2px}
+.revcard p{color:#374151;margin:8px 0 12px;line-height:1.6}
+.revcard b{display:block;color:#222}
+.revcard span{color:#6b7280;font-size:13px}
+.revempty{background:linear-gradient(135deg,#FFF7F0,#FFF3E8);border:1px solid #fed7aa;border-radius:20px;padding:26px 20px;text-align:center}
+.revempty b{font-size:22px;letter-spacing:3px}
+.revempty p{color:#374151;margin:10px 0 16px}
+.revempty .btn{padding:12px 28px;border-radius:999px;border:none;color:#fff;font-weight:800;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -821,17 +841,22 @@ function homeHTML(){
   :'<div class="offergrid"><div class="offercard"><b>💵</b><h3>Cash on Delivery</h3><p>Pay only when your product arrives.</p></div>'
    +'<div class="offercard"><b>🚚</b><h3>Home Delivery</h3><p>Inside Dhaka '+tk(s.deliveryInside)+' · Outside Dhaka '+tk(s.deliveryOutside)+'.</p></div>'
    +'<div class="offercard"><b>⚡</b><h3>Guest Checkout</h3><p>No account needed. Order in under a minute.</p></div></div>';
+ const homeRevs=DB.reviews.slice().reverse().slice(0,6);
+ const reviewsHTML=secHead('💬 Customer Reviews')+(homeRevs.length
+  ?'<div class="revgrid">'+homeRevs.map(r=>{const pr=prod(r.productId);return '<div class="revcard"><div class="revstars">'+'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))+'</div><p>'+esc(r.comment||'')+'</p><b>'+esc(r.name||'Customer')+'</b>'+(pr?'<span>'+esc(pr.name)+'</span>':'')+'</div>';}).join('')+'</div>'
+  :'<div class="revempty"><b>⭐⭐⭐⭐⭐</b><p>No reviews yet. Order your favourite product and be our first reviewer!</p><button class="btn" onclick="go(\'shop\')">Shop Now</button></div>');
  return slider
  +'<main id="products">'
  +'<div class="truststrip"><div><b>💵</b><span>Cash on Delivery</span></div><div><b>🚚</b><span>Home Delivery</span></div><div><b>↩️</b><span>Easy Return</span></div><div><b>⚡</b><span>No Account Needed</span></div></div>'
  +secHead('Shop by Categories')+'<div class="cattiles">'+catTiles+'</div>'
  +sectionGrid('⭐ Featured Products',featuredList)
- +sectionGrid('🔥 Trending Products',best)
  +'<div class="flashhead"><h2>⚡ Flash Sale</h2><div class="timer" id="flashTimer"><b>00</b><i>:</i><b>00</b><i>:</i><b>00</b></div></div>'
  +(flash.length?'<div class="hscroll">'+flash.map(cardHTML).join('')+'</div>':emptyHTML('No products yet. New items coming soon.'))
- +sectionGrid('New Arrivals',newest)
- +sectionGrid('Recommended Products',recommended)
- +secHead('Special Offers')+offers
+ +sectionGrid('🔥 Trending Products',recommended)
+ +sectionGrid('🏆 Best Sellers',best)
+ +sectionGrid('🆕 New Arrivals',newest)
+ +secHead('🎁 Special Offers')+offers
+ +reviewsHTML
  +'<section class="newsletter"><h2>Newsletter</h2><p>Get new arrivals and special offers in your inbox.</p>'
  +'<form onsubmit="return subscribeNewsletter(event)"><input id="nlEmail" type="email" placeholder="Your email address" aria-label="Email address">'
  +'<button id="nlBtn" type="submit">Subscribe</button></form></section>'

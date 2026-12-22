@@ -1406,6 +1406,8 @@ window.MH_FIREBASE.ready=(async function(){
   resolveInit(fb);
   await loadRemote();
   window.MH_FIREBASE.state='ready';
+  setInterval(function(){if(document.hidden)return;if(typeof view!=='undefined'&&view==='checkout')return;var ov=document.getElementById('overlay');if(ov&&ov.classList.contains('open'))return;loadRemote();},20000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)loadRemote();});
   return true;
  }catch(e){
   console.warn('[MegaHaat Firebase] unavailable, local mode continues',e);

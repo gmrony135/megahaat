@@ -310,7 +310,6 @@ const bn=n=>Number(n||0).toLocaleString('en-US');
 const tk=n=>'Tk '+bn(Math.round(n));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function seed(){return{
- pin:"1234",
  categories:[{id:"c1",name:"Sweatshirt"},{id:"c2",name:"Hoodie"},{id:"c3",name:"Winter Collection"}],
  products:[
   {id:"p1",name:"Men's Premium Sweatshirt",price:650,categoryId:"c1",stock:50,sizes:["M","L","XL"],colors:["Maroon Design 1","Maroon Design 2","Maroon Design 3","Maroon Design 4","Maroon Design 5","Maroon Design 6","Maroon Design 7"],image:"IMG_SWEAT",desc:"300 GSM thick Philips cotton, full sleeve. Maroon color with 7 different chest print designs. Warm and comfortable for winter."},
@@ -351,7 +350,7 @@ function starsHTML(pid){
  const avg=r.reduce((s,x)=>s+x.rating,0)/r.length;
  return '<div class="stars">'+'★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg))+' <span class="small">'+bn(avg.toFixed(1))+' ('+bn(r.length)+' reviews)</span></div>';
 }
-let view='home',filterCat='all',searchQ='',sortBy='default',adminTab='dash',adminAuthed=false,appliedCoupon=null;
+let view='home',filterCat='all',searchQ='',sortBy='default',appliedCoupon=null;
 function go(v){view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();window.scrollTo(0,0);}
 function cardHTML(p){
  const wished=DB.wishlist.includes(p.id);
@@ -413,7 +412,7 @@ function homeHTML(){
  const best=DB.products.slice().sort((a,b2)=>(DB.reviews.filter(r=>r.productId===b2.id).length-DB.reviews.filter(r=>r.productId===a.id).length)||(b2.stock-a.stock));
  const secHead=(t)=>'<div class="sechead"><h2>'+t+'</h2><a onclick="go(\'shop\')">See All ›</a></div>';
  return slider
- +'<div class="trust"><div><b>💵</b>Cash on Delivery</div><div><b>🚚</b>Home Delivery BD</div><div><b>📦</b>Pay After Receiving</div></div>'
+ +'<div class="trust"><div><b>💵</b>Cash on Delivery</div><div><b>🚚</b>Home Delivery BD</div><div><b>⚡</b>Guest Checkout — No Account Needed</div></div>'
  +'<main id="products">'
  +secHead('Shop by Categories')+'<div class="cattiles">'+catTiles+'</div>'
  +'<div class="flashhead"><h2>⚡ Flash Sale</h2><div class="timer" id="flashTimer"><b>00</b><i>:</i><b>00</b><i>:</i><b>00</b></div></div>'
@@ -517,6 +516,7 @@ function renderCart(){
  +DB.cart.map((i,idx)=>cartItemHTML(i,idx,'cart')).join('')
  +'<div class="total" style="margin-top:6px"><div><span>Subtotal ('+bn(count)+' item'+(count>1?'s':'')+')</span><b>'+tk(cartSubtotal())+'</b></div>'
  +'<div class="small"><span>Delivery charge will be added at checkout</span></div></div>'
+ +'<p class="info" style="margin:8px 0">Guest Checkout — No Account Needed</p>'
  +'<button class="bigbtn" onclick="closeCart();go(\'checkout\')"><span>Proceed to Checkout</span><span class="arr">›</span></button>'
  +'<button class="btn btn2" onclick="closeCart()">Continue Shopping</button>';
 }
@@ -541,7 +541,7 @@ function couponDiscount(sub){
 function checkoutHTML(){
  if(!DB.cart.length)return '<main><h2>Checkout</h2><div class="empty">Your cart is empty 🛒<br><button class="btn" onclick="go(\'shop\')">Shop Now</button></div></main>';
  const count=DB.cart.reduce((s2,i)=>s2+i.qty,0);
- return '<main><h2>Checkout from Cart</h2>'
+ return '<main><h2>Checkout from Cart</h2><p class="info" style="margin-bottom:12px">Guest Checkout — No Account Needed. Just enter your name, mobile number and address.</p>'
  +DB.cart.map((i,idx)=>cartItemHTML(i,idx,'checkout')).join('')
  +'<form onsubmit="return placeOrder(event)">'
  +'<label>Promo Code<div class="promorow"><input id="coCoupon" placeholder="Promo Code"><button type="button" onclick="applyCoupon()">Apply</button></div></label>'
@@ -600,9 +600,9 @@ function placeOrder(e){
 const STATUSES=['Pending','Confirmed','Shipped','Delivered'];
 const STATUS_LABEL={Pending:'Pending',Confirmed:'Confirmed',Shipped:'Shipped',Delivered:'Delivered',Cancelled:'Cancelled'};
 function trackHTML(){
- return '<main><h2>Order Tracking</h2>'
+ return '<main><h2>Order Tracking</h2><p class="info" style="margin-bottom:12px">No account needed — use your Order ID and phone number.</p>'
  +'<form onsubmit="trackOrder();return false;">'
- +'<label>Order Number *<input id="trId" required placeholder="e.g. MH-1234"></label>'
+ +'<label>Order Number *<input id="trId" required placeholder="e.g. MH-XXXX"></label>'
  +'<label>Mobile Number *<input id="trPhone" required inputmode="tel" placeholder="Mobile number used for the order"></label>'
  +'<button class="btn" type="submit">Track Order</button></form>'
  +'<div id="trackResult"></div></main>';
@@ -625,222 +625,6 @@ function trackOrder(){
  +(o.discount?'<div><span>Discount</span><b>− '+tk(o.discount)+'</b></div>':'')
  +'<div><span>Total (COD)</span><b>'+tk(o.total)+'</b></div></div></div>';
 }
-// ---------- Admin Dashboard ----------
-function adminHTML(){
- if(!adminAuthed){
-  return '<main><h2>Admin Dashboard</h2><form onsubmit="return adminLogin(event)">'
-  +'<label>Admin PIN<input id="adminPin" type="password" inputmode="numeric" required placeholder="Enter PIN"></label>'
-  +'<button class="btn" type="submit">Login</button>'
-  +'<p class="info">Default PIN: 1234 (change it after login)</p></form></main>';
- }
- const tabs=[['dash','Dashboard'],['products','Products'],['categories','Categories'],['orders','Orders'],['customers','Customers'],['coupons','Coupons'],['banner','Banner'],['stock','Stock'],['settings','Settings']];
- let body='';
- if(adminTab==='dash')body=adminDash();
- else if(adminTab==='products')body=adminProducts();
- else if(adminTab==='categories')body=adminCategories();
- else if(adminTab==='orders')body=adminOrders();
- else if(adminTab==='customers')body=adminCustomers();
- else if(adminTab==='coupons')body=adminCoupons();
- else if(adminTab==='banner')body=adminBanner();
- else if(adminTab==='stock')body=adminStock();
- else if(adminTab==='settings')body=adminSettings();
- return '<main><h2>Admin Dashboard</h2>'
- +'<div class="tabs">'+tabs.map(t=>'<button class="'+(adminTab===t[0]?'on':'')+'" onclick="adminTab=\''+t[0]+'\';render()">'+t[1]+'</button>').join('')
- +'<button onclick="adminAuthed=false;render()">Logout</button></div>'+body
- +'<p class="info">Note: Admin and order data are saved in this browser/device only (client-side). Real orders arrive on WhatsApp.</p></main>';
-}
-function adminLogin(e){
- e.preventDefault();
- if(document.getElementById('adminPin').value===DB.pin){adminAuthed=true;render();}
- else toast('Wrong PIN ❌');
- return false;
-}
-function revenueOrders(){return DB.orders.filter(o=>o.status==='Confirmed'||o.status==='Shipped'||o.status==='Delivered');}
-function adminDash(){
- const rev=revenueOrders().reduce((s,o)=>s+o.total,0);
- const now=new Date();const todayStr=now.toDateString();
- const today=DB.orders.filter(o=>new Date(o.date).toDateString()===todayStr);
- const week=DB.orders.filter(o=>(now-new Date(o.date))<7*864e5);
- const counts={};
- DB.orders.forEach(o=>o.items.forEach(it=>{counts[it.name]=(counts[it.name]||0)+it.qty;}));
- let best='—',bestN=0;Object.keys(counts).forEach(k=>{if(counts[k]>bestN){bestN=counts[k];best=k;}});
- const low=DB.products.filter(p=>p.stock<=5);
- return '<div class="statgrid">'
- +'<div class="stat"><b>'+bn(DB.orders.length)+'</b><span>Total Orders</span></div>'
- +'<div class="stat"><b>'+tk(rev)+'</b><span>Revenue (Confirmed+)</span></div>'
- +'<div class="stat"><b>'+bn(today.length)+'</b><span>Today Orders</span></div>'
- +'<div class="stat"><b>'+bn(week.length)+'</b><span>Orders (Last 7 Days)</span></div></div>'
- +'<div class="panel"><h3>Sales Analytics</h3>'
- +'<p>Today Revenue (Confirmed+): <b>'+tk(revenueOrders().filter(o=>new Date(o.date).toDateString()===todayStr).reduce((s,o)=>s+o.total,0))+'</b></p>'
- +'<p>Revenue Last 7 Days (Confirmed+): <b>'+tk(revenueOrders().filter(o=>(now-new Date(o.date))<7*864e5).reduce((s,o)=>s+o.total,0))+'</b></p>'
- +'<p>Best Selling Product: <b>'+esc(best)+'</b>'+(bestN?' ('+bn(bestN)+' pcs)':'')+'</p>'
- +'<p>Total Products: <b>'+bn(DB.products.length)+'</b> · Total Reviews: <b>'+bn(DB.reviews.length)+'</b></p>'
- +(low.length?'<p class="lowstock">⚠️ Low Stock: '+low.map(p=>esc(p.name)+' ('+bn(p.stock)+')').join(', ')+'</p>':'')
- +'</div>';
-}
-let editProductId=null;
-function adminProducts(){
- const e=editProductId?prod(editProductId):null;
- const form='<form onsubmit="return saveProduct(event)"><h3>'+(e?'Edit Product':'Add New Product')+'</h3>'
- +'<label>Name *<input id="apName" required value="'+(e?esc(e.name):'')+'"></label>'
- +'<div class="row2"><label>Price (Tk) *<input id="apPrice" type="number" min="0" required value="'+(e?e.price:'')+'"></label>'
- +'<label>Stock<input id="apStock" type="number" min="0" value="'+(e?e.stock:50)+'"></label></div>'
- +'<label>Category<select id="apCat">'+DB.categories.map(c=>'<option value="'+c.id+'"'+(e&&e.categoryId===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label>'
- +'<div class="row2"><label>Sizes (comma separated)<input id="apSizes" value="'+(e?esc(e.sizes.join(', ')):'M, L, XL')+'"></label>'
- +'<label>Colors/Designs (comma separated)<input id="apColors" value="'+(e?esc(e.colors.join(', ')):'')+'" placeholder="Black, Maroon"></label></div>'
- +'<label>Image<select id="apImageSel"><option value="IMG_SWEAT"'+(e&&e.image==='IMG_SWEAT'?' selected':'')+'>Sweatshirt Image</option><option value="IMG_HOODIE"'+(e&&e.image==='IMG_HOODIE'?' selected':'')+'>Hoodie Image</option><option value="url"'+(e&&e.image!=='IMG_SWEAT'&&e.image!=='IMG_HOODIE'?' selected':'')+'>Custom Image URL</option></select></label>'
- +'<label>Image URL (if URL selected)<input id="apImageUrl" placeholder="https://..." value="'+(e&&e.image!=='IMG_SWEAT'&&e.image!=='IMG_HOODIE'?esc(e.image):'')+'"></label>'
- +'<label>Description<textarea id="apDesc" rows="2">'+(e?esc(e.desc):'')+'</textarea></label>'
- +'<button class="btn" type="submit">'+(e?'Save':'Add')+'</button>'
- +(e?'<button type="button" class="btn btn2" onclick="editProductId=null;render()">Cancel</button>':'')
- +'</form>';
- const list='<div class="tblwrap"><table><tr><th>Product</th><th>Price</th><th>Category</th><th>Stock</th><th>Action</th></tr>'
- +DB.products.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+tk(p.price)+'</td><td>'+esc(catName(p.categoryId))+'</td>'
- +'<td class="'+(p.stock<=5?'lowstock':'')+'">'+bn(p.stock)+'</td>'
- +'<td><button class="btn btn-sm btn2" onclick="editProductId=\''+p.id+'\';render()">Edit</button>'
- +'<button class="btn btn-sm btn-danger" onclick="deleteProduct(\''+p.id+'\')">Delete</button></td></tr>').join('')
- +'</table></div>';
- return form+list;
-}
-function saveProduct(e){
- e.preventDefault();
- const sel=document.getElementById('apImageSel').value;
- const data={name:document.getElementById('apName').value.trim(),
-  price:parseInt(document.getElementById('apPrice').value)||0,
-  stock:parseInt(document.getElementById('apStock').value)||0,
-  categoryId:document.getElementById('apCat').value,
-  sizes:document.getElementById('apSizes').value.split(',').map(s=>s.trim()).filter(Boolean),
-  colors:document.getElementById('apColors').value.split(',').map(s=>s.trim()).filter(Boolean),
-  image:sel==='url'?(document.getElementById('apImageUrl').value.trim()||'IMG_SWEAT'):sel,
-  desc:document.getElementById('apDesc').value.trim()};
- if(editProductId){Object.assign(prod(editProductId),data);toast('Product updated ✅');}
- else{data.id='p'+Date.now();DB.products.push(data);toast('Product added ✅');}
- editProductId=null;save();render();return false;
-}
-function deleteProduct(id){
- if(!confirm('Delete this product?'))return;
- DB.products=DB.products.filter(p=>p.id!==id);
- DB.cart=DB.cart.filter(i=>i.productId!==id);
- DB.wishlist=DB.wishlist.filter(x=>x!==id);
- save();render();toast('Product deleted');
-}
-let editCatId=null;
-function adminCategories(){
- const e=editCatId?DB.categories.find(c=>c.id===editCatId):null;
- return '<form onsubmit="return saveCategory(event)"><h3>'+(e?'Edit Category':'New Category')+'</h3>'
- +'<label>Category Name *<input id="acName" required value="'+(e?esc(e.name):'')+'"></label>'
- +'<button class="btn" type="submit">'+(e?'Save':'Add')+'</button>'
- +(e?'<button type="button" class="btn btn2" onclick="editCatId=null;render()">Cancel</button>':'')+'</form>'
- +'<div class="tblwrap"><table><tr><th>Category</th><th>Product Count</th><th>Action</th></tr>'
- +DB.categories.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+bn(DB.products.filter(p=>p.categoryId===c.id).length)+'</td>'
- +'<td><button class="btn btn-sm btn2" onclick="editCatId=\''+c.id+'\';render()">Edit</button>'
- +'<button class="btn btn-sm btn-danger" onclick="deleteCategory(\''+c.id+'\')">Delete</button></td></tr>').join('')
- +'</table></div>';
-}
-function saveCategory(e){
- e.preventDefault();const name=document.getElementById('acName').value.trim();
- if(editCatId){DB.categories.find(c=>c.id===editCatId).name=name;}
- else DB.categories.push({id:'c'+Date.now(),name:name});
- editCatId=null;save();render();toast('Category saved ✅');return false;
-}
-function deleteCategory(id){
- if(DB.products.some(p=>p.categoryId===id)){toast('This category has products; remove them first ⚠️');return;}
- if(!confirm('Delete this category?'))return;
- DB.categories=DB.categories.filter(c=>c.id!==id);save();render();
-}
-function adminOrders(){
- if(!DB.orders.length)return '<div class="empty">No orders yet.</div>';
- const all=STATUSES.concat(['Cancelled']);
- return DB.orders.slice().reverse().map(o=>
-  '<div class="panel"><h3>'+esc(o.id)+' · '+tk(o.total)+'</h3>'
-  +'<p class="small">'+new Date(o.date).toLocaleString('en-GB')+'</p>'
-  +'<p><b>'+esc(o.customer.name)+'</b> · '+esc(o.customer.phone)+'<br>'+esc(o.customer.address)+'</p>'
-  +o.items.map(it=>'<div class="small">• '+esc(it.name)+' ('+esc(it.size)+', '+esc(it.color)+') × '+bn(it.qty)+' — '+tk(it.price*it.qty)+'</div>').join('')
-  +'<p class="small">Delivery '+tk(o.delivery)+(o.discount?' · Discount − '+tk(o.discount)+' ('+esc(o.coupon)+')':'')+'</p>'
-  +'<label>Status<select onchange="setOrderStatus(\''+o.id+'\',this.value)">'
-  +all.map(s=>'<option value="'+s+'"'+(o.status===s?' selected':'')+'>'+STATUS_LABEL[s]+'</option>').join('')
-  +'</select></label></div>').join('');
-}
-function setOrderStatus(id,status){
- const o=DB.orders.find(x=>x.id===id);if(o)o.status=status;
- save();toast('Order '+id+': '+STATUS_LABEL[status]);
-}
-function adminCustomers(){
- const map={};
- DB.orders.forEach(o=>{
-  const k=o.customer.phone;
-  if(!map[k])map[k]={name:o.customer.name,phone:k,address:o.customer.address,count:0,spent:0};
-  map[k].count++;if(o.status!=='Cancelled')map[k].spent+=o.total;
-  map[k].name=o.customer.name;map[k].address=o.customer.address;
- });
- const list=Object.values(map);
- if(!list.length)return '<div class="empty">No customers yet (they will appear here when orders come in).</div>';
- return '<div class="tblwrap"><table><tr><th>Name</th><th>Mobile</th><th>Address</th><th>Orders</th><th>Total Spent</th></tr>'
- +list.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone)+'</td><td>'+esc(c.address)+'</td><td>'+bn(c.count)+'</td><td>'+tk(c.spent)+'</td></tr>').join('')
- +'</table></div>';
-}
-function adminCoupons(){
- return '<form onsubmit="return saveCoupon(event)"><h3>New Coupon</h3>'
- +'<label>Coupon Code *<input id="cpCode" required placeholder="e.g. WINTER10" style="text-transform:uppercase"></label>'
- +'<div class="row2"><label>Type<select id="cpType"><option value="percent">Percentage (%) Off</option><option value="fixed">Fixed Amount (Tk) Off</option></select></label>'
- +'<label>Amount *<input id="cpValue" type="number" min="1" required></label></div>'
- +'<button class="btn" type="submit">Create Coupon</button></form>'
- +(DB.coupons.length?'<div class="tblwrap"><table><tr><th>Code</th><th>Discount</th><th>Active</th><th>Action</th></tr>'
- +DB.coupons.map((c,i)=>'<tr><td><b>'+esc(c.code)+'</b></td><td>'+(c.type==='percent'?bn(c.value)+'%':tk(c.value))+'</td>'
- +'<td>'+(c.active?'✅ Active':'⏸ Off')+'</td>'
- +'<td><button class="btn btn-sm btn2" onclick="toggleCoupon('+i+')">'+(c.active?'Turn Off':'Turn On')+'</button>'
- +'<button class="btn btn-sm btn-danger" onclick="deleteCoupon('+i+')">Delete</button></td></tr>').join('')
- +'</table></div>':'<div class="empty">No coupons yet.</div>');
-}
-function saveCoupon(e){
- e.preventDefault();
- const code=document.getElementById('cpCode').value.trim().toUpperCase();
- if(DB.coupons.some(c=>c.code===code)){toast('This code already exists ⚠️');return false;}
- DB.coupons.push({code:code,type:document.getElementById('cpType').value,value:parseInt(document.getElementById('cpValue').value)||0,active:true});
- save();render();toast('Coupon created ✅');return false;
-}
-function toggleCoupon(i){DB.coupons[i].active=!DB.coupons[i].active;save();render();}
-function deleteCoupon(i){DB.coupons.splice(i,1);save();render();}
-function adminBanner(){
- const b=DB.banner;
- return '<form onsubmit="return saveBanner(event)"><h3>Homepage Banner</h3>'
- +'<label>Banner Title<input id="bnTitle" value="'+esc(b.title)+'"></label>'
- +'<label>Banner Subtitle<textarea id="bnSub" rows="2">'+esc(b.subtitle)+'</textarea></label>'
- +'<label>Banner Image URL (leave empty for plain background)<input id="bnImg" placeholder="https://..." value="'+esc(b.image)+'"></label>'
- +'<button class="btn" type="submit">Save Banner</button></form>';
-}
-function saveBanner(e){
- e.preventDefault();
- DB.banner={title:document.getElementById('bnTitle').value.trim(),subtitle:document.getElementById('bnSub').value.trim(),image:document.getElementById('bnImg').value.trim()};
- save();toast('Banner updated ✅');go('home');return false;
-}
-function adminStock(){
- return '<div class="tblwrap"><table><tr><th>Product</th><th>Stock</th><th>Status</th><th>Update Stock</th></tr>'
- +DB.products.map(p=>'<tr><td>'+esc(p.name)+'</td><td class="'+(p.stock<=5?'lowstock':'')+'"><b>'+bn(p.stock)+'</b></td>'
- +'<td>'+(p.stock<=0?'❌ Out of Stock':p.stock<=5?'⚠️ Low Stock':'✅ OK')+'</td>'
- +'<td><input type="number" min="0" value="'+p.stock+'" style="width:90px;display:inline-block" id="stk-'+p.id+'"> '
- +'<button class="btn btn-sm" onclick="setStock(\''+p.id+'\')">Save</button></td></tr>').join('')
- +'</table></div><p class="info">Stock decreases automatically when an order is placed.</p>';
-}
-function setStock(id){
- const p=prod(id);p.stock=Math.max(0,parseInt(document.getElementById('stk-'+id).value)||0);
- save();render();toast('Stock updated ✅');
-}
-function adminSettings(){
- return '<form onsubmit="return changePin(event)"><h3>Change Admin PIN</h3>'
- +'<label>New PIN *<input id="newPin" required minlength="4" placeholder="At least 4 digits"></label>'
- +'<button class="btn" type="submit">Save PIN</button></form>'
- +'<div class="panel"><h3>Data Reset</h3><p class="small">Delete all data and restore the starting state (products, orders and coupons will all reset).</p>'
- +'<button class="btn btn-danger" onclick="resetData()">Reset All Data</button></div>';
-}
-function changePin(e){
- e.preventDefault();DB.pin=document.getElementById('newPin').value.trim();
- save();toast('PIN changed ✅');return false;
-}
-function resetData(){
- if(!confirm('Are you sure you want to reset all data?'))return;
- DB=seed();adminAuthed=false;save();go('home');toast('Data reset done');
-}
 // ---------- Router ----------
 function render(){
  updateBadges();
@@ -854,20 +638,19 @@ function render(){
  else if(view==='wishlist')app.innerHTML=wishlistHTML();
  else if(view==='checkout'){app.innerHTML=checkoutHTML();updateCheckoutTotal();}
  else if(view==='track')app.innerHTML=trackHTML();
- else if(view==='admin')app.innerHTML=adminHTML();
  else app.innerHTML=homeHTML();
  if(view==='home'){slideIdx=0;slideGo(0);slideAuto();flashTick();clearInterval(flashTimerInt);flashTimerInt=setInterval(flashTick,1000);}
  else{clearInterval(slideTimer);clearInterval(flashTimerInt);}
 }
 function routeFromHash(){
  const h=(location.hash||'#home').slice(1);
- view=['home','shop','wishlist','checkout','track','admin'].includes(h)?h:'home';
+ view=['home','shop','wishlist','checkout','track'].includes(h)?h:'home';
  render();
 }
 window.addEventListener('hashchange',routeFromHash);
 document.getElementById('overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
 save();routeFromHash();
-(function(){const msgs=['Cash on Delivery All Over Bangladesh','Delivery: Inside Dhaka Tk 70 · Outside Dhaka Tk 120','Premium Winter Collection — Sweatshirt Tk 650 · Hoodie Tk 550'];let mi=0;setInterval(()=>{const e=document.getElementById('annMsg');if(!e)return;mi=(mi+1)%msgs.length;e.style.opacity=0;setTimeout(()=>{e.textContent=msgs[mi];e.style.opacity=1;},300);},4000);})();
+(function(){const msgs=['Guest Checkout — No Account Needed','Cash on Delivery All Over Bangladesh','Delivery: Inside Dhaka Tk 70 · Outside Dhaka Tk 120','Premium Winter Collection — Sweatshirt Tk 650 · Hoodie Tk 550'];let mi=0;setInterval(()=>{const e=document.getElementById('annMsg');if(!e)return;mi=(mi+1)%msgs.length;e.style.opacity=0;setTimeout(()=>{e.textContent=msgs[mi];e.style.opacity=1;},300);},4000);})();
 </script>
 </body>
 </html>

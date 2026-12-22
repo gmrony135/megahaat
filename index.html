@@ -1144,6 +1144,7 @@ function applyCoupon(){
  else{appliedCoupon=null;msg.textContent='❌ This coupon code is invalid or expired.';}
  updateCheckoutTotal();
 }
+function normalizeOrderId(raw){let id=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');if(/^MH\d+$/.test(id))id='MH-'+id.slice(2);else if(/^\d+$/.test(id))id='MH-'+id;return id;}
 function normalizePhone(raw){
  let p=String(raw||'').replace(/[\s-]/g,'');
  if(p.startsWith('+880'))p='0'+p.slice(4);
@@ -1220,7 +1221,7 @@ function trackHTML(){
 }
 function fmtTime(iso){const d=new Date(iso);return isNaN(d)?esc(iso||''):d.toLocaleString('en-GB');}
 function trackOrder(){
- const id=document.getElementById('trId').value.trim().toUpperCase();
+ const id=normalizeOrderId(document.getElementById('trId').value);
  const phone=normalizePhone(document.getElementById('trPhone').value.trim());
  const o=DB.orders.find(x=>x.id.toUpperCase()===id&&normalizePhone(x.customer.phone)===phone);
  const el=document.getElementById('trackResult');
@@ -1449,12 +1450,12 @@ window.showOrderSuccess=async function(order){
 var origTrack=window.trackOrder;
 window.trackOrder=async function(){
  var idEl=document.getElementById('trId'),phEl=document.getElementById('trPhone');
- var id=idEl?idEl.value.trim().toUpperCase():'';
+ var id=idEl?normalizeOrderId(idEl.value):'';var el0=document.getElementById('trackResult');if(el0)el0.innerHTML='<div class="panel"><p class="empty">Checking your order...</p></div>';
  var phone=phEl?normalizePhone(phEl.value.trim()):'';
- var f=await withTimeout(initP,5000);
+ var f=await withTimeout(initP,12000);
  if(f&&id&&phone){
   try{
-   var snap=await withTimeout(f.fs.getDoc(f.fs.doc(f.db,'orderTracking',id+'_'+phone)),5000);
+   var snap=await withTimeout(f.fs.getDoc(f.fs.doc(f.db,'orderTracking',id+'_'+phone)),10000);
    if(snap&&snap.exists()){
     var d=snap.data()||{};
     var remote={id:d.orderId||id,date:iso(d.date)||iso(d.createdAt)||new Date().toISOString(),

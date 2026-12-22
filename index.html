@@ -474,7 +474,7 @@ body:has(.overlay.open) .bottomnav{display:none}
 @media(max-width:380px){.mh-product .psticky{grid-template-columns:52px 1fr 1fr;gap:8px;padding-left:12px;padding-right:12px}.mh-product .psticky .sharebtn{width:52px}.mh-product .psticky .addbar span:first-child{font-size:14px}.mh-product .psticky .buybar{font-size:15px}}
 
 /* Shop by Categories — premium grid */
-.cattiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;overflow:visible;padding:2px 0 6px;margin:0}
+.cattiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;overflow:visible;padding:2px 0 6px;margin:0}
 .cattile2{width:auto;padding:14px 6px 12px;border-radius:18px;border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 18px rgba(34,34,34,.07);transition:transform .18s ease,box-shadow .18s ease}
 .cattile2:active{transform:scale(.96)}
 @media(hover:hover){.cattile2:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(34,34,34,.13)}}
@@ -489,7 +489,7 @@ body:has(.overlay.open) .bottomnav{display:none}
 .catc5{background:linear-gradient(150deg,#F3EFFF,#E2D9FF)}
 .catc6{background:linear-gradient(150deg,#E8FBF7,#C9F2E7)}
 .catc7{background:linear-gradient(150deg,#F1F5F9,#E2E8F0)}
-@media(min-width:760px){.cattiles{grid-template-columns:repeat(8,1fr);gap:12px}.cattile2{padding:18px 8px 14px}.cattile2 .catemoji{width:58px;height:58px;font-size:30px}}
+@media(min-width:760px){.cattiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.cattile2{padding:18px 8px 14px}.cattile2 .catemoji{width:58px;height:58px;font-size:30px}}
 @media(max-width:360px){.cattiles{gap:8px}.cattile2 .catemoji{width:46px;height:46px;font-size:24px}.cattile2 b{font-size:11.5px}}
 
 /* Brand + homepage polish */
@@ -666,6 +666,7 @@ function save(){localStorage.setItem(KEY,JSON.stringify(DB));updateBadges();}
 function imgValue(v){if(v==="IMG_SWEAT")return IMG_SWEAT;if(v==="IMG_HOODIE")return IMG_HOODIE;if(v==="IMG_HOODIE2")return IMG_HOODIE2;return v||IMG_SWEAT;}
 function imgSrc(p){if(!p)return IMG_SWEAT;if(Array.isArray(p.images)&&p.images.length)return imgValue(p.images[0]);return imgValue(p.image);}
 function catObj(id){return DB.categories.find(x=>x.id===id)||CATEGORIES.find(x=>x.id===id)||null;}
+function visibleCats(){const act=DB.products.filter(p=>p.active!==false);return CATEGORIES.filter(c=>act.some(p=>p.category===c.id));}
 function catName(id){const c=catObj(id);return c?c.name:"";}
 function prod(id){return DB.products.find(p=>p.id===id);}
 function activeProducts(){return DB.products.filter(p=>p.active!==false);}
@@ -751,12 +752,12 @@ function shopListHTML(){
 }
 function shopHTML(){
  const chips='<button class="chip'+(filterCat==='all'?' on':'')+'" onclick="setCat(\'all\')">All Products</button>'
-  +DB.categories.map(c=>'<button class="chip'+(filterCat===c.id?' on':'')+'" onclick="setCat(\''+c.id+'\')">'+esc(c.emoji||'')+' '+esc(c.name)+'</button>').join('');
+   +visibleCats().map(c=>'<button class="chip'+(filterCat===c.id?' on':'')+'" onclick="setCat(\''+c.id+'\')">'+esc(c.emoji||'')+' '+esc(c.name)+'</button>').join('');
  const sortOpts=[['default','Sort: Default'],['low','Price: Low to High'],['high','Price: High to Low'],['newest','Newest'],['rating','Top Rated']];
  const priceOpts=[['all','All Prices'],['0-500','Under Tk 500'],['500-1000','Tk 500 – 1,000'],['1000-2000','Tk 1,000 – 2,000'],['2000+','Tk 2,000+']];
  return '<div class="toolbar toolbar3">'
  +'<select aria-label="Category" onchange="setCat(this.value)"><option value="all">All Categories</option>'
- +DB.categories.map(c=>'<option value="'+c.id+'"'+(filterCat===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'
+  +visibleCats().map(c=>'<option value="'+c.id+'"'+(filterCat===c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'
  +'<select aria-label="Sort" onchange="sortBy=this.value;page=1;renderShopList()">'
  +sortOpts.map(o=>'<option value="'+o[0]+'"'+(sortBy===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'
  +'<select aria-label="Price range" onchange="priceRange=this.value;page=1;renderShopList()">'
@@ -803,7 +804,7 @@ function homeHTML(){
   +'<button class="shopbtn" onclick="'+sl.act+'">'+sl.btn+'</button></div><img decoding="async" src="'+sl.img+'" alt="MegaHaat — Cash on Delivery in Bangladesh"></div>').join('')+'</div>'
   +'<button class="snav prev" onclick="slideGo(slideIdx-1);slideAuto()" aria-label="Previous">‹</button><button class="snav next" onclick="slideGo(slideIdx+1);slideAuto()" aria-label="Next">›</button>'
   +'<div class="sdots">'+slides.map((_,i)=>'<button class="'+(i===0?'on':'')+'" onclick="slideGo('+i+');slideAuto()" aria-label="Slide '+(i+1)+'"></button>').join('')+'</div></div></div>';
- const catTiles=CATEGORIES.map((c,i)=>{
+ const catTiles=visibleCats().map((c,i)=>{
    const n=act.filter(p=>p.category===c.id).length;
    return '<div class="cattile cattile2 catc'+(i%8)+'" onclick="navCat(\''+c.id+'\')" role="button" aria-label="'+esc(c.name)+'"><span class="catemoji">'+c.emoji+'</span><b>'+esc(c.name)+'</b><span class="catcount">'+(n?bn(n)+' item'+(n>1?'s':''):'Coming soon')+'</span></div>';
  }).join('');
@@ -1191,7 +1192,7 @@ function termsHTML(){
 function renderNavCats(){
  const el=document.getElementById('navCats');if(!el)return;
  el.innerHTML='<button class="navcat'+(filterCat==='all'&&view==='shop'?' on':'')+'" data-c="all" onclick="navCat(\'all\')">All Products</button>'
- +CATEGORIES.map(c=>'<button class="navcat'+(filterCat===c.id&&view==='shop'?' on':'')+'" data-c="'+c.id+'" onclick="navCat(\''+c.id+'\')">'+c.emoji+' '+esc(c.name)+'</button>').join('')
+  +visibleCats().map(c=>'<button class="navcat'+(filterCat===c.id&&view==='shop'?' on':'')+'" data-c="'+c.id+'" onclick="navCat(\''+c.id+'\')">'+c.emoji+' '+esc(c.name)+'</button>').join('')
  +'<button class="navcat" onclick="go(\'track\')">Order Tracking</button>';
 }
 function render(){

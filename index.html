@@ -1216,9 +1216,12 @@ function placeOrder(e){
   Area:(deliveryZone==='inside'?'Inside Dhaka':'Outside Dhaka'),
   Items:items.map(it=>it.name+' | Size: '+it.size+' | Color/Design: '+it.color+' | Qty: '+it.qty+' | '+tk(it.price*it.qty)).join('\n'),
   Subtotal:tk(sub),Discount:tk(disc),Delivery:tk(fee),Total:tk(total)+' (Cash on Delivery)'};
- const done=()=>{placingOrder=false;showOrderSuccess(order);};
+ let finished=false;const done=()=>{if(finished)return;finished=true;placingOrder=false;showOrderSuccess(order);};
+ setTimeout(done,6000);
  try{
-  fetch('https://formsubmit.co/ajax/'+ORDER_EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
+  const ctl=('AbortController' in window)?new AbortController():null;
+  if(ctl)setTimeout(()=>{try{ctl.abort();}catch(e){}},5500);
+  fetch('https://formsubmit.co/ajax/'+ORDER_EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload),signal:ctl?ctl.signal:undefined})
    .then(()=>done()).catch(()=>done());
  }catch(err){done();}
  return false;

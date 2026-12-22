@@ -1262,7 +1262,7 @@ window.MH_FIREBASE.ready=(async function(){
   var appMod=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
   var fsMod=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
   var app=appMod.initializeApp(FB_CONFIG);
-  fb={app:app,db:fsMod.getFirestore(app),fs:fsMod};
+  fb={app:app,db:fsMod.getFirestore(app,'default'),fs:fsMod};
   window.MH_FIREBASE.state='connected';
   resolveInit(fb);
   await loadRemote();

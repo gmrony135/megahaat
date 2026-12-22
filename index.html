@@ -542,6 +542,10 @@ header{box-shadow:0 6px 24px rgba(34,34,34,.08);border-bottom:2px solid #FFF3E8}
 .card .offtag{background:#dc2626;color:#fff}
 .heart{box-shadow:0 4px 14px rgba(34,34,34,.14)}
 
+/* Carousel arrow clearance */
+@media(min-width:641px){.slide{padding-left:58px;padding-right:58px}}
+@media(max-width:640px){.snav{width:34px;height:34px}.slide{padding-left:44px;padding-right:44px}}
+
 </style>
 </head>
 <body>
@@ -1246,7 +1250,7 @@ function termsHTML(){
 function renderNavCats(){
  const el=document.getElementById('navCats');if(!el)return;
  el.innerHTML='<button class="navcat'+(filterCat==='all'&&view==='shop'?' on':'')+'" data-c="all" onclick="navCat(\'all\')">All Products</button>'
-  +visibleCats().map(c=>'<button class="navcat'+(filterCat===c.id&&view==='shop'?' on':'')+'" data-c="'+c.id+'" onclick="navCat(\''+c.id+'\')">'+c.emoji+' '+esc(c.name)+'</button>').join('')
+  +visibleCats().map(c=>'<button class="navcat'+(filterCat===c.id&&view==='shop'?' on':'')+'" data-c="'+c.id+'" onclick="navCat(\''+c.id+'\')">'+esc(c.name)+'</button>').join('')
  +'<button class="navcat" onclick="go(\'track\')">Order Tracking</button>';
 }
 function render(){

@@ -600,6 +600,21 @@ main{padding-left:12px;padding-right:12px}
 .trustpoints span{background:#fff;border:1px solid #fed7aa;border-radius:11px;padding:9px 11px;font-size:13px;font-weight:700;color:#374151}
 @media(max-width:640px){.trustpoints{grid-template-columns:1fr}.trackhelp{grid-template-columns:1fr 1fr}button,.chip,.navcat{min-height:42px}input,select{font-size:16px}}
 
+/* Clean simple checkout */
+.mh-checkout{max-width:640px;padding-bottom:26px}
+.mh-checkout h2{margin-bottom:2px}
+.mh-sub{margin-bottom:14px}
+.mh-sec{padding:16px;margin-bottom:12px}
+.mh-fields{display:grid;gap:13px}
+.mh-fields input,.mh-fields select,.mh-fields textarea{min-height:52px;font-size:16px;border-radius:12px}
+.mh-promo summary{cursor:pointer;font-weight:700;color:#FF6B00;font-size:14px;padding:6px 0}
+.mh-codline{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;font-weight:700;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.mh-checkout .costicky{padding:12px 14px;border-radius:16px}
+.mh-checkout .costicky .total div{padding:2px 0;font-size:14px}
+.mh-checkout .costicky .mh-grand{font-size:19px;border-top:1px solid #f3f4f6;margin-top:4px;padding-top:7px!important}
+.mh-checkout .bigbtn{min-height:56px;font-size:17px;margin-top:9px}
+.mh-terms{font-size:12px;text-align:center;margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -1104,28 +1119,21 @@ function couponDiscount(sub){
 function checkoutHTML(){
  if(!DB.cart.length)return '<main class="mh-checkout"><h2>Checkout</h2><div class="empty mh-empty"><h3>Your cart is empty</h3><p>Add a product first, then come back to place your order.</p><button class="btn" onclick="go(\'shop\')">Shop Now</button></div></main>';
  const count=DB.cart.reduce((s2,i)=>s2+i.qty,0);const s=settings();
- return '<main class="mh-checkout"><div class="steps"><span class="on"><i>✓</i>Cart</span><span class="line"></span><span class="on"><i>2</i>Details</span><span class="line"></span><span><i>3</i>Done</span></div>'
- +'<h2>Checkout</h2><p class="mh-sub">Guest checkout — no account needed. Pay cash when you receive your product.</p>'
+ return '<main class="mh-checkout">'
+ +'<h2>Checkout</h2><p class="mh-sub">No account needed · Cash on Delivery</p>'
  +'<form class="mh-form" onsubmit="return placeOrder(event)">'
  +'<section class="mh-sec"><div class="mh-sec-head"><i>1</i><h3>Order Summary</h3><span>'+bn(count)+' item'+(count>1?'s':'')+'</span></div>'
  +DB.cart.map((i,idx)=>cartItemHTML(i,idx,'checkout')).join('')
- +'<div class="mh-promo"><label>Have a promo code?<div class="promorow"><input id="coCoupon" placeholder="Enter promo code"><button type="button" onclick="applyCoupon()">Apply</button></div></label>'
- +'<div id="couponMsg" class="small"></div></div></section>'
+ +'<details class="mh-promo"><summary>Have a promo code?</summary><div class="promorow"><input id="coCoupon" placeholder="Enter promo code"><button type="button" onclick="applyCoupon()">Apply</button></div>'
+ +'<div id="couponMsg" class="small"></div></details></section>'
  +'<section class="mh-sec"><div class="mh-sec-head"><i>2</i><h3>Delivery Information</h3></div><div class="mh-fields">'
  +'<label>Full Name *<input id="coName" required placeholder="Enter your full name" autocomplete="name"></label>'
- +'<label>Mobile Number *<input id="coPhone" required inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"><span class="mh-hint">11-digit number, starting with 01. We will call to confirm your order.</span></label>'
- +'<div class="mh-row2"><label>District *<select id="coDistrict" required onchange="onDistrictChange()"><option value="">Select district</option>'
+ +'<label>Mobile Number *<input id="coPhone" required inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"></label>'
+ +'<label>District *<select id="coDistrict" required onchange="onDistrictChange()"><option value="">Select district</option>'
  +DISTRICTS.map(d=>'<option value="'+esc(d)+'">'+esc(d)+'</option>').join('')+'</select></label>'
- +'<label>Upazila *<input id="coUpazila" required placeholder="Your upazila"></label></div>'
- +'<label>Full Address *<textarea id="coAddress" required rows="2" placeholder="House/Holding, Road, Area"></textarea></label>'
- +'<label class="mh-notes">Order Notes <span class="mh-hint">(optional)</span><textarea id="coNotes" rows="1" placeholder="Any note for delivery"></textarea></label>'
+ +'<label>Full Address *<textarea id="coAddress" required rows="2" placeholder="Village/Area, Upazila, Road, House"></textarea></label>'
  +'</div></section>'
- +'<section class="mh-sec"><div class="mh-sec-head"><i>3</i><h3>Delivery Area</h3></div><div class="mh-zones">'
- +'<button type="button" class="zonecard'+(deliveryZone==='inside'?' on':'')+'" id="zoneInside" onclick="setZone(\'inside\')"><b>Inside Dhaka</b><small>Delivery within Dhaka city area</small><span>'+tk(s.deliveryInside)+'</span></button>'
- +'<button type="button" class="zonecard'+(deliveryZone==='outside'?' on':'')+'" id="zoneOutside" onclick="setZone(\'outside\')"><b>Outside Dhaka</b><small>All other districts in Bangladesh</small><span>'+tk(s.deliveryOutside)+'</span></button></div></section>'
- +'<section class="mh-sec"><div class="mh-sec-head"><i>4</i><h3>Payment</h3></div>'
- +'<div class="mh-cod"><i>✓</i><div><b>Cash on Delivery</b><p>No advance payment. Check your product in front of the delivery person, then pay cash.</p></div></div></section>'
- +'<div class="mh-trust"><div>Cash on Delivery</div><div>Check Before Pay</div><div><a href="#return-policy">Easy Return</a></div></div>'
+ +'<div class="mh-codline">✓ Cash on Delivery — check your product, then pay.</div>'
  +'<div class="costicky"><div class="total" id="coTotal"></div>'
  +'<button class="bigbtn" type="submit" id="placeOrderBtn"><span id="placeOrderTxt">Place Order</span><span class="arr">›</span></button>'
  +'<p class="mh-terms">By placing this order you agree to our <a href="#terms">Terms</a> &amp; <a href="#return-policy">Return Policy</a>.</p></div>'
@@ -1182,7 +1190,6 @@ function placeOrder(e){
  if(!name){toast('Please enter your full name');return false;}
  if(!validBDPhone(phone)){toast('Please enter a valid 11-digit mobile number (01XXXXXXXXX)');return false;}
  if(!district||!DISTRICTS.includes(district)){toast('Please select your district');return false;}
- if(!upazila){toast('Please enter your upazila');return false;}
  if(!address){toast('Please enter your full address');return false;}
  for(const i of DB.cart){
   const p=prod(i.productId);

@@ -1393,7 +1393,7 @@ async function restProducts(){
   return docs.length?docs:null;
  }catch(e){return null;}
 }
-async function loadRemote(){
+async function loadRemote(){return; /* seed is source; no Firestore reads (quota) */
  try{var _ra=Number(localStorage.getItem('mh_remote_at')||0);if(Date.now()-_ra<6*60*60*1000)return;}catch(e){}
  var F=fb.fs,db=fb.db,changed=false;
  var jobs=[

@@ -1394,6 +1394,7 @@ async function restProducts(){
  }catch(e){return null;}
 }
 async function loadRemote(){
+ try{var _ra=Number(localStorage.getItem('mh_remote_at')||0);if(Date.now()-_ra<6*60*60*1000)return;}catch(e){}
  var F=fb.fs,db=fb.db,changed=false;
  var jobs=[
   F.getDocs(F.query(F.collection(db,'products'),F.where('active','==',true))),
@@ -1476,6 +1477,7 @@ async function loadRemote(){
   }
  }catch(e){console.warn('[MegaHaat Firebase] reviews',e);}
  res.forEach(function(r,i){if(r.status==='rejected')console.warn('[MegaHaat Firebase] load job '+i+' failed',r.reason);});
+ try{localStorage.setItem('mh_remote_at',String(Date.now()));}catch(e){}
  if(changed){
   try{normalizeDB();if(typeof view==='undefined'||view!=='checkout')render();save();}catch(e){console.warn('[MegaHaat Firebase] apply',e);}
  }

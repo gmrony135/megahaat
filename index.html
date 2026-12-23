@@ -1609,5 +1609,26 @@ window.MH_FIREBASE.ready=(async function(){
 })();
 })();
 </script>
+
+<div id="mhSupport" style="position:fixed;right:16px;bottom:86px;z-index:9999;font-family:inherit">
+<button onclick="document.getElementById('mhChat').style.display=document.getElementById('mhChat').style.display==='block'?'none':'block'" style="background:#FF6B00;color:#fff;border:0;border-radius:999px;padding:13px 18px;font-weight:800;box-shadow:0 10px 26px rgba(255,107,0,.4);cursor:pointer">💬 Support</button>
+<div id="mhChat" style="display:none;position:absolute;right:0;bottom:58px;width:300px;max-width:86vw;background:#fff;border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.22);overflow:hidden">
+<div style="background:#FF6B00;color:#fff;padding:14px;font-weight:800">MegaHaat Support</div>
+<div id="mhMsgs" style="padding:12px;height:220px;overflow:auto;font-size:14px"><p>👋 Hello! How can we help you?</p></div>
+<div style="display:flex;gap:6px;padding:10px;border-top:1px solid #eee">
+<input id="mhInput" placeholder="Type your message..." style="flex:1;border:1px solid #ddd;border-radius:10px;padding:10px" onkeydown="if(event.key==='Enter')mhSend()">
+<button onclick="mhSend()" style="background:#FF6B00;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:800">Send</button></div>
+<a href="https://wa.me/8801964182265" target="_blank" style="display:block;text-align:center;padding:10px;color:#16a34a;font-weight:800;text-decoration:none">Chat on WhatsApp</a>
+</div></div>
+<script>
+function mhSend(){var i=document.getElementById('mhInput'),m=i.value.trim();if(!m)return;var box=document.getElementById('mhMsgs');box.innerHTML+='<p style="text-align:right"><b>You:</b> '+m.replace(/</g,'&lt;')+'</p>';i.value='';
+var q=m.toLowerCase(),r='Thank you! Our team will reply soon. For urgent help, tap WhatsApp below.';
+if(q.includes('delivery')||q.includes('charge'))r='Delivery: Inside Dhaka Tk 70, Outside Dhaka Tk 120. Cash on Delivery all over Bangladesh.';
+else if(q.includes('order')||q.includes('track'))r='You can track your order from the Track Order page with your Order ID and phone number.';
+else if(q.includes('return')||q.includes('exchange'))r='Damaged/wrong product: instant return/exchange at delivery. Please check the product in front of the delivery man.';
+else if(q.includes('price')||q.includes('dam'))r='All product prices are shown on the product page. Cash on Delivery available.';
+else if(q.includes('hello')||q.includes('hi'))r='Hello! Welcome to MegaHaat. Ask me about delivery, order tracking or returns.';
+setTimeout(function(){box.innerHTML+='<p><b>Support:</b> '+r+'</p>';box.scrollTop=box.scrollHeight;},600);box.scrollTop=box.scrollHeight;}
+</script>
 </body>
 </html>

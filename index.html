@@ -698,12 +698,12 @@ function slugify(s){return String(s||'product').toLowerCase().trim().replace(/[^
 function seed(){return{
  categories:CATEGORIES.map(c=>({id:c.id,name:c.name,emoji:c.emoji})),
  products:[
-  {id:"p1",name:"Men's Premium Sweatshirt",slug:"mens-premium-sweatshirt",description:"300 GSM Philips cotton, full sleeve. Maroon, 7 chest-print designs.",desc:"300 GSM Philips cotton, full sleeve. Maroon, 7 chest-print designs.",images:["IMG_SWEAT"],image:"IMG_SWEAT",regularPrice:650,discountPrice:650,price:650,category:"fashion-clothing",categoryId:"fashion-clothing",subcategory:"Winter Collection",tags:["Winter Collection","Sweatshirt"],sku:"MH-P1",stock:50,sizes:["M","L","XL"],colors:["Maroon Design 1","Maroon Design 2","Maroon Design 3","Maroon Design 4","Maroon Design 5","Maroon Design 6","Maroon Design 7"],rating:0,featured:true,active:true,createdAt:"2026-12-20T00:00:00.000Z",sellerId:null,storeId:null},
-  {id:"p2",name:"Men's Premium Hoodie",slug:"mens-premium-hoodie",description:"320 GSM cotton, solid color. Black, Maroon, White.",desc:"320 GSM cotton, solid color. Black, Maroon, White.",images:["IMG_HOODIE","IMG_HOODIE2"],image:"IMG_HOODIE",regularPrice:550,discountPrice:550,price:550,category:"fashion-clothing",categoryId:"fashion-clothing",subcategory:"Winter Collection",tags:["Winter Collection","Hoodie"],sku:"MH-P2",stock:50,sizes:["M","L","XL"],colors:["Black","Maroon","White"],rating:0,featured:true,active:true,createdAt:"2026-12-21T00:00:00.000Z",sellerId:null,storeId:null}
+  {id:"p1",name:"Men's Premium Sweatshirt",slug:"mens-premium-sweatshirt",description:"300 GSM Philips cotton, full sleeve. Maroon, 7 chest-print designs.",desc:"300 GSM Philips cotton, full sleeve. Maroon, 7 chest-print designs.",images:["IMG_SWEAT"],image:"IMG_SWEAT",regularPrice:599,discountPrice:599,price:599,category:"fashion-clothing",categoryId:"fashion-clothing",subcategory:"Winter Collection",tags:["Winter Collection","Sweatshirt"],sku:"MH-P1",stock:50,sizes:["M","L","XL"],colors:["Maroon Design 1","Maroon Design 2","Maroon Design 3","Maroon Design 4","Maroon Design 5","Maroon Design 6","Maroon Design 7"],rating:0,featured:true,active:true,createdAt:"2026-12-20T00:00:00.000Z",sellerId:null,storeId:null},
+  {id:"p2",name:"Men's Premium Hoodie",slug:"mens-premium-hoodie",description:"320 GSM cotton, solid color. Black, Maroon, White.",desc:"320 GSM cotton, solid color. Black, Maroon, White.",images:["IMG_HOODIE","IMG_HOODIE2"],image:"IMG_HOODIE",regularPrice:520,discountPrice:520,price:520,category:"fashion-clothing",categoryId:"fashion-clothing",subcategory:"Winter Collection",tags:["Winter Collection","Hoodie"],sku:"MH-P2",stock:50,sizes:["M","L","XL"],colors:["Black","Maroon","White"],rating:0,featured:true,active:true,createdAt:"2026-12-21T00:00:00.000Z",sellerId:null,storeId:null}
  ],
  orders:[],coupons:[],reviews:[],cart:[],wishlist:[],
  settings:Object.assign({},DEFAULT_SETTINGS),
- banner:{title:"Premium Winter Collection",subtitle:"Sweatshirt Tk 650 · Hoodie Tk 550",image:""}
+ banner:{title:"Premium Winter Collection",subtitle:"Sweatshirt Tk 599 · Hoodie Tk 520",image:""}
 };}
 let DB;
 try{DB=JSON.parse(localStorage.getItem(KEY))||seed();}catch(e){DB=seed();}
@@ -778,7 +778,7 @@ function normalizeDB(){
 }
 normalizeDB();
 function settings(){return DB.settings||DEFAULT_SETTINGS;}
-function save(){localStorage.setItem(KEY,JSON.stringify(DB));updateBadges();}
+function save(){try{const slim=JSON.parse(JSON.stringify(DB));(slim.products||[]).forEach(p=>{if(Array.isArray(p.images))p.images=p.images.map(v=>String(v||'').startsWith('data:')?'IMG_SWEAT':v);if(String(p.image||'').startsWith('data:'))p.image=(p.images&&p.images[0])||'IMG_SWEAT';});localStorage.setItem(KEY,JSON.stringify(slim));}catch(e){}updateBadges();}
 function imgValue(v){if(v==="IMG_SWEAT")return IMG_SWEAT;if(v==="IMG_HOODIE")return IMG_HOODIE;if(v==="IMG_HOODIE2")return IMG_HOODIE2;return v||IMG_SWEAT;}
 function imgSrc(p){if(!p)return IMG_SWEAT;if(Array.isArray(p.images)&&p.images.length)return imgValue(p.images[0]);return imgValue(p.image);}
 function catObj(id){return DB.categories.find(x=>x.id===id)||CATEGORIES.find(x=>x.id===id)||null;}
@@ -1454,7 +1454,7 @@ async function loadRemote(){
  }catch(e){console.warn('[MegaHaat Firebase] reviews',e);}
  res.forEach(function(r,i){if(r.status==='rejected')console.warn('[MegaHaat Firebase] load job '+i+' failed',r.reason);});
  if(changed){
-  try{normalizeDB();save();if(typeof view==='undefined'||view!=='checkout')render();}catch(e){console.warn('[MegaHaat Firebase] apply',e);}
+  try{normalizeDB();if(typeof view==='undefined'||view!=='checkout')render();save();}catch(e){console.warn('[MegaHaat Firebase] apply',e);}
  }
 }
 async function writeOrder(order){

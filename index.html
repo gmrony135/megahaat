@@ -1525,12 +1525,11 @@ window.trackOrder=async function(){
  var idEl=document.getElementById('trId'),phEl=document.getElementById('trPhone');
  var id=idEl?normalizeOrderId(idEl.value):'';var el0=document.getElementById('trackResult');if(el0)el0.innerHTML='<div class="panel"><p class="empty">Checking your order...</p></div>';
  var phone=phEl?normalizePhone(phEl.value.trim()):'';
- var f=await withTimeout(initP,12000);
- if(f&&id&&phone){
+ if(id&&phone){
   try{
-   var snap=await withTimeout(f.fs.getDoc(f.fs.doc(f.db,'orderTracking',id+'_'+phone)),10000);
-   if(snap&&snap.exists()){
-    var d=snap.data()||{};
+   var rr=await fetch('https://firestore.googleapis.com/v1/projects/'+FB_CONFIG.projectId+'/databases/default/documents/orderTracking/'+encodeURIComponent(id+'_'+phone)+'?key='+FB_CONFIG.apiKey);
+   if(rr.ok){
+    var jj=await rr.json();var d={};Object.keys(jj.fields||{}).forEach(function(k){d[k]=decVal(jj.fields[k]);});
     var remote={id:d.orderId||id,date:iso(d.date)||iso(d.createdAt)||new Date().toISOString(),
      customer:{name:'',phone:phone,address:'',district:d.district||'',upazila:d.upazila||'',notes:''},
      items:Array.isArray(d.items)?d.items:[],subtotal:Number(d.subtotal)||0,

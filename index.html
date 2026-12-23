@@ -1489,8 +1489,9 @@ async function writeOrder(order){
   var base={items:order.items,subtotal:order.subtotal,discount:order.discount||0,
    delivery:order.delivery,total:order.total,status:'Pending',history:order.history,
    date:order.date,district:c.district||'',upazila:c.upazila||''};
+try{fetch('https://script.google.com/macros/s/AKfycbyiLzoojQ78EuDW_1UqDqTdjRMb2YcC2oJ1aVN1tdKdEBJCjQKzVY1mpG_E4QgL9ZDN/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'create',order:order})});}catch(e){}
   await Promise.all([
-   try{fetch('https://script.google.com/macros/s/AKfycbyiLzoojQ78EuDW_1UqDqTdjRMb2YcC2oJ1aVN1tdKdEBJCjQKzVY1mpG_E4QgL9ZDN/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'create',order:order})});}catch(e){}F.setDoc(F.doc(f.db,'orders',order.id),Object.assign({},base,{
+   F.setDoc(F.doc(f.db,'orders',order.id),Object.assign({},base,{
     customerName:c.name||'',customerPhone:c.phone||'',address:c.address||'',
     notes:c.notes||'',customer:c,coupon:order.coupon||'',deliveryZone:order.deliveryZone||'',
     createdAt:F.serverTimestamp()})),

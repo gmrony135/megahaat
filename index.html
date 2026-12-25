@@ -623,6 +623,27 @@ main{padding-left:12px;padding-right:12px}
 .mh-checkout input,.mh-checkout select,.mh-checkout textarea{scroll-margin-top:170px}
 
 </style>
+
+<style id="mh-smooth-feel">
+/* Smooth comfortable feel 2026-12-25 — style/script only, seed-safe */
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{-webkit-overflow-scrolling:touch;overscroll-behavior-y:none;text-rendering:optimizeLegibility}
+.chips,.tabs,.hscroll,.drawer,.overlay,.modal{-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+header{transition:box-shadow .25s ease}
+header.mh-scrolled{box-shadow:0 8px 28px rgba(34,34,34,.14)}
+.card{will-change:transform}
+.card:active{transform:scale(.985)}
+.chip,.opt,.btn,nav button,.bottomnav button{transition:transform .15s ease,background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.chip:active,.opt:active,.bottomnav button:active{transform:scale(.96)}
+.grid,.hscroll{animation:mhFade .35s ease both}
+@keyframes mhFade{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mh-reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.mh-reveal.mh-in{opacity:1;transform:none}
+#mhTop{position:fixed;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));width:48px;height:48px;border:none;border-radius:50%;background:#222;color:#fff;font-size:20px;font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.28);cursor:pointer;z-index:75;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease}
+#mhTop.show{opacity:1;pointer-events:auto;transform:none}
+@media(min-width:768px){#mhTop{bottom:96px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grid,.hscroll{animation:none}.mh-reveal{opacity:1;transform:none;transition:none}*{transition:none!important}}
+</style>
 </head>
 <body>
 <div class="annbar"><span id="annMsg">Cash on Delivery All Over Bangladesh</span></div>
@@ -1642,7 +1663,7 @@ window.MH_FIREBASE.ready=(async function(){
 <a href="https://wa.me/8801964182265" target="_blank" style="display:block;text-align:center;padding:10px;color:#16a34a;font-weight:800;text-decoration:none">Chat on WhatsApp</a>
 </div></div>
 <script>
-function mhSend(){var i=document.getElementById('mhInput'),m=i.value.trim();if(!m)return;var box=document.getElementById('mhMsgs');box.innerHTML+='<p style="text-align:right"><b>You:</b> '+m.replace(/</g,'&lt;')+'</p>';i.value='';
+function mhSend(){var i=document.getElementById('mhInput'),m=i.value.trim();if(!m)return;var box=document.getElementById('mhMsgs');box.innerHTML+='<p style="text-align:right"><b>You:</b> '+m.replace(/</g,'&lt;')+'</p>';i.value='';if(window.mhSaveSupport)mhSaveSupport(m);
 var q=m.toLowerCase(),r='Thank you! Our team will reply soon. For urgent help, tap WhatsApp below.';
 if(q.includes('delivery')||q.includes('charge'))r='Delivery: Inside Dhaka Tk 70, Outside Dhaka Tk 120. Cash on Delivery all over Bangladesh.';
 else if(q.includes('order')||q.includes('track'))r='You can track your order from the Track Order page with your Order ID and phone number.';
@@ -1650,6 +1671,42 @@ else if(q.includes('return')||q.includes('exchange'))r='Damaged/wrong product: i
 else if(q.includes('price')||q.includes('dam'))r='All product prices are shown on the product page. Cash on Delivery available.';
 else if(q.includes('hello')||q.includes('hi'))r='Hello! Welcome to MegaHaat. Ask me about delivery, order tracking or returns.';
 setTimeout(function(){box.innerHTML+='<p><b>Support:</b> '+r+'</p>';box.scrollTop=box.scrollHeight;},600);box.scrollTop=box.scrollHeight;}
+</script>
+
+<button id="mhTop" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>
+(function(){
+ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var topBtn=document.getElementById('mhTop'),header=document.querySelector('header'),ticking=false;
+ function onScroll(){if(ticking)return;ticking=true;requestAnimationFrame(function(){
+  var y=window.scrollY||0;
+  if(topBtn)topBtn.classList.toggle('show',y>700);
+  if(header)header.classList.toggle('mh-scrolled',y>8);
+  ticking=false;});}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ if(reduce||!('IntersectionObserver' in window))return;
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('mh-in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -6% 0px',threshold:.05});
+ function watch(){document.querySelectorAll('main h2,.trust>div,.cattile2,.offercard').forEach(function(el){
+  if(!el.classList.contains('mh-reveal')){el.classList.add('mh-reveal');io.observe(el);}});}
+ watch();
+ var main=document.querySelector('main');
+ if(main&&'MutationObserver' in window){var mo=new MutationObserver(function(){watch();});mo.observe(main,{childList:true,subtree:false});}
+})();
+</script>
+
+<script>
+/* Visitor count + support message save (25 Dec 2026) */
+(function(){
+ try{
+  if(!sessionStorage.getItem('mh_visit_sent')){
+   sessionStorage.setItem('mh_visit_sent','1');
+   fetch('https://script.google.com/macros/s/AKfycbyiLzoojQ78EuDW_1UqDqTdjRMb2YcC2oJ1aVN1tdKdEBJCjQKzVY1mpG_E4QgL9ZDN/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'visit'})}).catch(function(){});
+  }
+ }catch(e){}
+ window.mhSaveSupport=function(text){
+  try{fetch('https://megahaat-admin.vercel.app/api/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create',text:String(text||'').slice(0,1000),page:location.pathname+location.hash})}).catch(function(){});}catch(e){}
+ };
+})();
 </script>
 </body>
 </html>

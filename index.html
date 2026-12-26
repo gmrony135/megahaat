@@ -687,6 +687,38 @@ button:active{opacity:.92}
 .hscroll .card{scroll-snap-align:start}
 @media(max-width:767px){.grid,.hscroll{animation:none}}
 </style>
+<style id="mh-cardfix">
+/* Product card image sizing fix 2026-12-26 — uniform 4/5, no tall/stretched images */
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1240px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.card{min-width:0}
+.cardimg{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;background:#f3f4f6;flex:none;border-radius:18px 18px 0 0}
+.cardimg img,.card>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center top;display:block;cursor:pointer}
+.card>img{position:relative;aspect-ratio:4/5;flex:none;min-height:0}
+.card .body{min-width:0}
+.hscroll .card{width:160px}
+@media(min-width:768px){.hscroll .card{width:200px}}
+.pimgwrap{width:100%;aspect-ratio:4/5;max-height:min(74dvh,660px);overflow:hidden}
+.pimgwrap img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center top;display:block}
+.thumb{position:relative}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+.modal img.main{width:100%;aspect-ratio:4/5;max-height:62dvh;object-fit:cover;object-position:center top}
+.cattile img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center top}
+.slide img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:center top}
+@media(max-width:640px){
+ .grid{gap:10px}
+ .card{border-radius:16px}
+ .cardimg{border-radius:16px 16px 0 0}
+ .card .body{padding:10px;gap:1px}
+ .card h3{font-size:13.5px;min-height:2.55em}
+ .card .price{font-size:18px}
+ .codbadge{font-size:10.5px;padding:2px 8px}
+ .card .btn{min-height:42px;padding:10px 8px}
+ .pimgwrap{border-radius:18px}
+}
+</style>
 </head>
 <body>
 <div class="annbar"><span id="annMsg">Cash on Delivery All Over Bangladesh</span></div>
@@ -975,7 +1007,7 @@ function cardHTML(p){
  const wished=DB.wishlist.includes(p.id);const pct=discountPct(p);
  return '<div class="card">'+(p.stock<=0?'<span class="stockout">Out of Stock</span>':(pct?'<span class="offtag">-'+bn(pct)+'%</span>':''))
  +'<button class="heart'+(wished?' on':'')+'" onclick="toggleWish(\''+p.id+'\')" aria-label="wishlist">'+(wished?'♥':'♡')+'</button>'
- +'<img loading="lazy" decoding="async" width="600" height="600" src="'+imgSrc(p)+'" alt="'+esc(p.name)+' — MegaHaat" onclick="openProduct(\''+p.id+'\')">'
+ +'<div class="cardimg"><img loading="lazy" decoding="async" width="600" height="750" src="'+imgSrc(p)+'" alt="'+esc(p.name)+' — MegaHaat" onclick="openProduct(\''+p.id+'\')"></div>'
  +'<div class="body"><div class="cat">'+esc((p.subcategory||catName(p.category)))+'</div>'
  +'<h3 onclick="openProduct(\''+p.id+'\')">'+esc(p.name)+'</h3>'+starsHTML(p.id)
  +priceHTML(p)+'<span class="codbadge">Cash on Delivery</span>'
@@ -1206,7 +1238,7 @@ function productDetailHTML(p){
  return '<div class="mh-product"><div class="ptop"><button class="pback" onclick="navCat(\''+p.category+'\')" aria-label="Back to category">‹</button><h2>Product Details</h2>'
  +'<button class="pwish'+(wished?' on':'')+'" onclick="toggleWish(\''+p.id+'\');renderModal()" aria-label="Wishlist">'+(wished?'♥':'♡')+'</button></div>'
  +'<div class="pgrid"><div class="pmedia"><div class="pimgwrap"><span class="pbadge stock"><i></i>'+(p.stock>0?'In Stock':'Out of Stock')+'</span><span class="pbadge cod">Cash on Delivery</span>'
- +'<img fetchpriority="high" decoding="async" width="900" height="900" src="'+imgs[selImg]+'" alt="'+esc(p.name)+' — MegaHaat"></div>'
+ +'<img fetchpriority="high" decoding="async" width="900" height="1125" src="'+imgs[selImg]+'" alt="'+esc(p.name)+' — MegaHaat"></div>'
  +(imgs.length>1?'<div class="thumbs">'+imgs.map((im,i)=>'<button class="thumb'+(selImg===i?' on':'')+'" onclick="selImg='+i+';renderModal()" aria-label="Photo '+(i+1)+'"><img loading="lazy" decoding="async" src="'+im+'" alt="'+esc(p.name)+' photo '+(i+1)+'"></button>').join('')+'</div>':'')
  +'</div><div class="pinfo"><div class="mh-title"><div class="cat">'+esc(catName(p.category))+(p.subcategory?' · '+esc(p.subcategory):'')+'</div><h2>'+esc(p.name)+'</h2>'+starsHTML(p.id)
  +'<div class="mh-price-row">'+priceHTML(p)

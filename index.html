@@ -10,12 +10,12 @@
 <meta name="robots" content="index, follow">
 <meta name="author" content="MegaHaat">
 <meta name="theme-color" content="#FF6B00">
-<link rel="canonical" href="https://megahaat.top/">
+<link rel="canonical" id="mhCanonical" href="https://www.megahaat.top/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MegaHaat">
 <meta property="og:title" content="MegaHaat — Online Shopping in Bangladesh">
 <meta property="og:description" content="Fashion, electronics, beauty, home essentials and more. Cash on Delivery all over Bangladesh.">
-<meta property="og:url" content="https://megahaat.top/">
+<meta property="og:url" id="mhOgUrl" content="https://www.megahaat.top/">
 <meta property="og:image" content="https://megahaat.top/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -28,8 +28,8 @@
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://megahaat.top/#organization","name":"MegaHaat","url":"https://megahaat.top/","logo":"https://megahaat.top/og-image.jpg","contactPoint":{"@type":"ContactPoint","telephone":"+8801964182265","contactType":"customer service","areaServed":"BD"}},
 {"@type":"WebSite","@id":"https://megahaat.top/#website","name":"MegaHaat","url":"https://megahaat.top/","publisher":{"@id":"https://megahaat.top/#organization"}},
-{"@type":"Product","name":"Men's Premium Sweatshirt","description":"300 GSM Philips cotton, full sleeve. Maroon, 7 chest-print designs. Sizes M, L, XL.","category":"Sweatshirt","brand":{"@type":"Brand","name":"MegaHaat"},"offers":{"@type":"Offer","url":"https://megahaat.top/#shop","priceCurrency":"BDT","price":"650","availability":"https://schema.org/InStock"}},
-{"@type":"Product","name":"Men's Premium Hoodie","description":"320 GSM cotton, solid color. Black, Maroon, White. Sizes M, L, XL.","category":"Hoodie","brand":{"@type":"Brand","name":"MegaHaat"},"offers":{"@type":"Offer","url":"https://megahaat.top/#shop","priceCurrency":"BDT","price":"550","availability":"https://schema.org/InStock"}}
+{"@type":"Product","name":"Men's Premium Sweatshirt","description":"300 GSM Philips cotton, full sleeve. Maroon, 7 chest-print designs. Sizes M, L, XL.","category":"Sweatshirt","brand":{"@type":"Brand","name":"MegaHaat"},"offers":{"@type":"Offer","url":"https://www.megahaat.top/product/mens-premium-sweatshirt","priceCurrency":"BDT","price":"599","availability":"https://schema.org/InStock"}},
+{"@type":"Product","name":"Men's Premium Hoodie","description":"320 GSM cotton, solid color. Black, Maroon, White. Sizes M, L, XL.","category":"Hoodie","brand":{"@type":"Brand","name":"MegaHaat"},"offers":{"@type":"Offer","url":"https://www.megahaat.top/product/mens-premium-hoodie","priceCurrency":"BDT","price":"520","availability":"https://schema.org/InStock"}}
 ]}
 try{if(!sessionStorage.getItem('mh_visit')){sessionStorage.setItem('mh_visit','1');fetch('https://script.google.com/macros/s/AKfycbyiLzoojQ78EuDW_1UqDqTdjRMb2YcC2oJ1aVN1tdKdEBJCjQKzVY1mpG_E4QgL9ZDN/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'visit'})});}}catch(e){}
 </script>
@@ -644,6 +644,39 @@ header.mh-scrolled{box-shadow:0 8px 28px rgba(34,34,34,.14)}
 @media(min-width:768px){#mhTop{bottom:96px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grid,.hscroll{animation:none}.mh-reveal{opacity:1;transform:none;transition:none}*{transition:none!important}}
 </style>
+<style id="mh-pages">
+/* Clean URLs + distinct page UI 2026-12-26 */
+.crumbs{font-size:13px;color:#6b7280;margin:2px 0 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crumbs a{color:#ea580c;font-weight:700}
+.crumbs span{color:#374151;font-weight:600}
+.catbanner{border-radius:20px;padding:26px 22px;color:#fff;margin:4px 0 6px;background:linear-gradient(135deg,#222,#444);box-shadow:0 14px 34px rgba(17,24,39,.18)}
+.catbanner .crumbs,.catbanner .crumbs span{color:rgba(255,255,255,.85)}
+.catbanner .crumbs a{color:#fff;text-decoration:underline}
+.catbanner h1{font-size:clamp(26px,6vw,40px);font-weight:800;letter-spacing:-.5px;line-height:1.12;margin:2px 0 6px}
+.catbanner p{color:rgba(255,255,255,.88);font-size:14.5px}
+.catbanner[data-cat="mens-fashion"]{background:linear-gradient(135deg,#111827,#374151 55%,#FF6B00 130%)}
+.catbanner[data-cat="womens-fashion"]{background:linear-gradient(135deg,#831843,#be185d 55%,#FF6B00 135%)}
+.catbanner[data-cat="kids-fashion"]{background:linear-gradient(135deg,#075985,#0284c7 55%,#22c55e 140%)}
+.catbanner[data-cat="home-living"]{background:linear-gradient(135deg,#134e4a,#0f766e 55%,#FF6B00 140%)}
+.catbanner[data-cat="search"]{background:linear-gradient(135deg,#7c2d12,#ea580c 60%,#f59e0b 135%)}
+.catbanner[data-cat="all"]{background:linear-gradient(135deg,#222222,#FF6B00 125%)}
+.catchips{padding-top:14px}
+.productpage{max-width:1080px}
+.productpage .mh-product{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 18px 110px;box-shadow:var(--shadow)}
+@media(min-width:900px){
+ .productpage .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+ .productpage .pmedia{position:sticky;top:150px}
+ .productpage .mh-product{padding:26px 26px 110px}
+}
+.cartpage{max-width:760px}
+.cartpage .mh-item{background:#fff}
+.pagehead{border-radius:20px;padding:24px 22px;margin:4px 0 16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.pagehead h1{font-size:clamp(24px,5.5vw,34px);font-weight:800;letter-spacing:-.4px;margin:2px 0 4px}
+.pagehead p{color:#6b7280;font-size:14.5px}
+body[data-view="checkout"] .mh-checkout,body[data-view="track"] .trackpage,body[data-view="wishlist"] main{max-width:760px}
+body[data-view="product"] .bottomnav{display:none}
+@media(max-width:767px){body[data-view="product"]{padding-bottom:0}}
+</style>
 </head>
 <body>
 <div class="annbar"><span id="annMsg">Cash on Delivery All Over Bangladesh</span></div>
@@ -656,7 +689,7 @@ header.mh-scrolled{box-shadow:0 8px 28px rgba(34,34,34,.14)}
       <button class="deskonly" onclick="go('shop')">Shop</button>
       <button class="deskonly" onclick="go('track')">Tracking</button>
       <button class="iconbtn" onclick="go('wishlist')" aria-label="Wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span class="badge" id="wishCount">0</span></button>
-      <button class="iconbtn" onclick="openCart()" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="badge" id="cartCount">0</span></button>
+      <button class="iconbtn" onclick="go('cart')" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span class="badge" id="cartCount">0</span></button>
     </nav>
   </div>
 <div class="navcats" id="navCats"><button class="navcat" data-c="all" onclick="navCat('all')">All Products</button><button class="navcat" data-c="mens-fashion" onclick="navCat('mens-fashion')">👔 Men's Fashion</button><button class="navcat" data-c="womens-fashion" onclick="navCat('womens-fashion')">👗 Women's Fashion</button><button class="navcat" data-c="electronics" onclick="navCat('electronics')">📱 Electronics</button><button class="navcat" data-c="beauty-personal-care" onclick="navCat('beauty-personal-care')">💄 Beauty &amp; Personal Care</button><button class="navcat" data-c="home-living" onclick="navCat('home-living')">🏠 Home &amp; Living</button><button class="navcat" data-c="sports-fitness" onclick="navCat('sports-fitness')">🏋️ Sports &amp; Fitness</button><button class="navcat" data-c="kids-fashion" onclick="navCat('kids-fashion')">🧸 Baby &amp; Kids</button><button class="navcat" data-c="accessories" onclick="navCat('accessories')">👜 Accessories</button><button class="navcat" data-c="grocery" onclick="navCat('grocery')">🛒 Grocery</button><button class="navcat" onclick="go('track')">Order Tracking</button></div>
@@ -669,9 +702,9 @@ header.mh-scrolled{box-shadow:0 8px 28px rgba(34,34,34,.14)}
     <p style="margin-top:8px"><b style="color:#fff">megahaat.top</b> · Batiaghata, Khulna, Bangladesh</p><p style="margin-top:10px"><span class="codpill">Cash on Delivery</span> <span class="codpill">Home Delivery</span> <span class="codpill">Easy Return</span></p></div>
     <div class="fcols">
       <div><h3 style="color:#fff;margin-bottom:8px">Company</h3>
-      <p><a href="#home">Home</a><br><a href="#shop">Shop All Products</a><br><a href="#wishlist">Wishlist</a><br><a href="https://www.facebook.com/profile.php?id=61596030706195" target="_blank" rel="noopener">Facebook Page</a></p></div>
+      <p><a href="/">Home</a><br><a href="/shop">Shop All Products</a><br><a href="/wishlist">Wishlist</a><br><a href="https://www.facebook.com/profile.php?id=61596030706195" target="_blank" rel="noopener">Facebook Page</a></p></div>
       <div><h3 style="color:#fff;margin-bottom:8px">Customer Support</h3>
-      <p><a href="#track">Track Your Order</a><br><a href="#return-policy">Return &amp; Refund Policy</a><br><a href="#privacy">Privacy Policy</a><br><a href="#terms">Terms &amp; Conditions</a></p></div>
+      <p><a href="/track-order">Track Your Order</a><br><a href="/return-policy">Return &amp; Refund Policy</a><br><a href="/privacy">Privacy Policy</a><br><a href="/terms">Terms &amp; Conditions</a></p></div>
       <div><h3 style="color:#fff;margin-bottom:8px">Contact &amp; Delivery</h3>
       <p>Phone / WhatsApp: <a href="https://wa.me/8801964182265" target="_blank" rel="noopener"><span id="footPhone">01964-182265</span></a><br>
       Email: <a href="mailto:gmrony135@gmail.com">gmrony135@gmail.com</a></p>
@@ -685,7 +718,7 @@ header.mh-scrolled{box-shadow:0 8px 28px rgba(34,34,34,.14)}
   <button data-v="shop" onclick="go('shop')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg><span>Shop</span></button>
   <button data-v="wishlist" onclick="go('wishlist')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>Wishlist</span><span class="badge" id="wishCount2">0</span></button>
   <button data-v="track" onclick="go('track')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18h-5"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A2 2 0 0 0 16.446 8H14"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Tracking</span></button>
-  <button data-v="cart" onclick="openCart()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span>Cart</span><span class="badge" id="cartCount2">0</span></button>
+  <button data-v="cart" onclick="go('cart')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg><span>Cart</span><span class="badge" id="cartCount2">0</span></button>
 </nav>
 <div class="scrim" id="scrim" onclick="closeCart()"></div>
 <aside class="drawer" id="cartDrawer"></aside>
@@ -832,24 +865,98 @@ let deliveryZone='outside',placingOrder=false,subscribing=false;
 function deliveryFee(){return deliveryZone==='inside'?settings().deliveryInside:settings().deliveryOutside;}
 function globalSearchInput(el){
  searchQ=el.value;page=1;
- if(view!=='shop'){view='shop';history.replaceState(null,'','#shop');render();const g=document.getElementById('globalSearch');if(g){g.focus();if(g.setSelectionRange)g.setSelectionRange(g.value.length,g.value.length);}}
- else renderShopList();
+ const wasSearch=view==='shop'&&location.pathname==='/search';
+ view='shop';filterCat='all';filterSub='all';
+ pushPath(shopPath(),wasSearch);
+ if(!wasSearch){render();const g=document.getElementById('globalSearch');if(g){g.focus();if(g.setSelectionRange)g.setSelectionRange(g.value.length,g.value.length);}}
+ else{const h=document.getElementById('shopHead');if(h)h.innerHTML=shopHeadHTML();renderShopList();}
 }
-function navCat(id){filterCat=id;filterSub='all';page=1;go('shop');}
+function navCat(id){filterCat=id;filterSub='all';searchQ='';page=1;view='shop';pushPath(shopPath());closeModal();closeCart();render();window.scrollTo(0,0);}
 function logoSrc(){const i=document.querySelector('.logo img');return i?i.src:'';}
 function ratingAvg(pid){const r=DB.reviews.filter(x=>x.productId===pid);return r.length?r.reduce((s,x)=>s+(Number(x.rating)||0),0)/r.length:0;}
 let slideIdx=0,slideTimer=null,flashTimerInt=null,touchX=null;
 function slideGo(n){const t=document.getElementById('strack');if(!t||!t.children||!t.children.length)return;const total=t.children.length;slideIdx=((n%total)+total)%total;t.style.transform='translateX(-'+(slideIdx*100)+'%)';document.querySelectorAll('.sdots button').forEach((d,i)=>d.classList.toggle('on',i===slideIdx));}
 function slideAuto(){clearInterval(slideTimer);slideTimer=setInterval(()=>{if(document.getElementById('strack'))slideGo(slideIdx+1);},4200);}
 function flashTick(){const el=document.getElementById('flashTimer');if(!el)return;const now=new Date();const bd=new Date(now.getTime()+(6*60+now.getTimezoneOffset())*60000);const end=new Date(bd);end.setHours(24,0,0,0);let d=Math.max(0,Math.floor((end-bd)/1000));const h=Math.floor(d/3600),m=Math.floor(d%3600/60),sec=d%60;const f=n=>String(n).padStart(2,'0');el.innerHTML='<b>'+f(h)+'</b><i>:</i><b>'+f(m)+'</b><i>:</i><b>'+f(sec)+'</b>';}
-function shareProduct(){const p=prod(curProduct);const data={title:'MegaHaat',text:(p?p.name+' — '+tk(sellPrice(p)):'MegaHaat')+' | Cash on Delivery',url:location.origin+location.pathname+'#product/'+encodeURIComponent(p?(p.slug||p.id):'')};if(navigator.share){navigator.share(data).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(data.text+' '+data.url);toast('Link copied');}else toast('Copy this page link to share');}
+function shareProduct(){const p=prod(curProduct);const data={title:'MegaHaat',text:(p?p.name+' — '+tk(sellPrice(p)):'MegaHaat')+' | Cash on Delivery',url:location.origin+'/product/'+encodeURIComponent(p?(p.slug||p.id):'')};if(navigator.share){navigator.share(data).catch(()=>{});}else if(navigator.clipboard){navigator.clipboard.writeText(data.text+' '+data.url);toast('Link copied');}else toast('Copy this page link to share');}
 function starsHTML(pid){
  const r=DB.reviews.filter(x=>x.productId===pid);
  if(!r.length)return '<div class="small">No reviews yet</div>';
  const avg=r.reduce((s,x)=>s+(Number(x.rating)||0),0)/r.length;
  return '<div class="stars">'+'★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg))+' <span class="small">'+avg.toFixed(1)+' ('+bn(r.length)+' reviews)</span></div>';
 }
-function go(v){view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();window.scrollTo(0,0);}
+
+/* ===== Clean URL router: /, /shop, /category/<id>[/<type>], /product/<slug>, /search?q=, /cart, /checkout, /wishlist, /track-order ===== */
+function shopPath(){
+ const q=[];
+ if(searchQ)q.push('q='+encodeURIComponent(searchQ));
+ if(page>1)q.push('page='+page);
+ if(sortBy&&sortBy!=='default')q.push('sort='+encodeURIComponent(sortBy));
+ if(priceRange&&priceRange!=='all')q.push('price='+encodeURIComponent(priceRange));
+ if(priceMin!=='')q.push('min='+encodeURIComponent(priceMin));
+ if(priceMax!=='')q.push('max='+encodeURIComponent(priceMax));
+ let p;
+ if(searchQ)p='/search';
+ else if(filterCat==='all')p='/shop';
+ else{p='/category/'+filterCat;if(filterSub!=='all')p+='/'+slugify(filterSub);}
+ return p+(q.length?'?'+q.join('&'):'');
+}
+function pathForView(v){
+ return {home:'/',shop:shopPath(),wishlist:'/wishlist',checkout:'/checkout',cart:'/cart',track:'/track-order','return-policy':'/return-policy',privacy:'/privacy',terms:'/terms',success:'/order-success'}[v]||'/';
+}
+function pushPath(p,replace){
+ if(location.pathname+location.search===p)return;
+ try{history[replace?'replaceState':'pushState'](null,'',p);}catch(e){}
+}
+function syncShopURL(){pushPath(shopPath(),true);}
+function visibleSubsFor(cat){const act=activeProducts().filter(p=>cat==='all'||p.category===cat);const seen=[];act.forEach(p=>{if(p.subcategory&&!seen.includes(p.subcategory))seen.push(p.subcategory);});return seen;}
+function legacyHashPath(h){
+ if(h.indexOf('product/')===0)return '/product/'+h.slice(8);
+ if(h===''||h==='home')return '/';
+ if(h==='track')return '/track-order';
+ if(['shop','wishlist','checkout','cart','return-policy','privacy','terms'].includes(h))return '/'+h;
+ return '/';
+}
+function applyRoute(){
+ if(location.hash&&location.hash.length>1){
+  try{history.replaceState(null,'',legacyHashPath(location.hash.slice(1)));}catch(e){}
+ }
+ const parts=location.pathname.split('/').filter(Boolean).map(function(x){try{return decodeURIComponent(x);}catch(e){return x;}});
+ const q=new URLSearchParams(location.search);
+ page=Math.max(1,parseInt(q.get('page'),10)||1);
+ sortBy=q.get('sort')||'default';priceRange=q.get('price')||'all';
+ priceMin=q.get('min')||'';priceMax=q.get('max')||'';
+ closeModal();closeCart();
+ if(!parts.length){view='home';}
+ else if(parts[0]==='shop'){view='shop';filterCat='all';filterSub='all';searchQ='';}
+ else if(parts[0]==='search'){view='shop';filterCat='all';filterSub='all';searchQ=q.get('q')||'';}
+ else if(parts[0]==='category'&&parts[1]){
+  view='shop';filterCat=parts[1];searchQ='';filterSub='all';
+  if(parts[2]){const sub=visibleSubsFor(parts[1]).find(function(x){return slugify(x)===parts[2];});if(sub)filterSub=sub;}
+ }
+ else if(parts[0]==='product'&&parts[1]){
+  const pr=DB.products.find(function(x){return x.slug===parts[1]||x.id===parts[1];});
+  if(pr&&pr.active!==false){view='product';curProduct=pr.id;filterCat=pr.category;filterSub='all';searchQ='';
+   selSize=pr.sizes[0]||'';selColor=pr.colors[0]||'';selQty=1;selRating=5;selImg=0;}
+  else view='notfound';
+ }
+ else if(parts[0]==='cart')view='cart';
+ else if(parts[0]==='checkout')view='checkout';
+ else if(parts[0]==='wishlist')view='wishlist';
+ else if(parts[0]==='track-order'||parts[0]==='track')view='track';
+ else if(['return-policy','privacy','terms'].includes(parts[0]))view=parts[0];
+ else if(parts[0]==='order-success'){view='track';}
+ else view='notfound';
+ if(view!=='shop')searchQ='';
+ render();window.scrollTo(0,0);
+}
+function setPageTitle(t){
+ document.title=t?t+' | MegaHaat':'MegaHaat — Online Shopping in Bangladesh | Cash on Delivery';
+ const url='https://www.megahaat.top'+location.pathname;
+ const c=document.getElementById('mhCanonical');if(c)c.setAttribute('href',url);
+ const o=document.getElementById('mhOgUrl');if(o)o.setAttribute('content',url);
+}
+function go(v){if(v==='shop'){filterCat='all';filterSub='all';searchQ='';page=1;}view=v;pushPath(pathForView(v));closeModal();closeCart();render();window.scrollTo(0,0);}
 function cardHTML(p){
  const wished=DB.wishlist.includes(p.id);const pct=discountPct(p);
  return '<div class="card">'+(p.stock<=0?'<span class="stockout">Out of Stock</span>':(pct?'<span class="offtag">-'+bn(pct)+'%</span>':''))
@@ -886,7 +993,7 @@ function paginationHTML(total){
  +'<button class="pagebtn" '+(page>=pages?'disabled':'')+' onclick="setPage('+(page+1)+')">Next ›</button></nav>'
  +'<p class="info">Page '+bn(page)+' of '+bn(pages)+' · '+bn(total)+' product'+(total===1?'':'s')+'</p>';
 }
-function setPage(n){page=n;renderShopList();window.scrollTo(0,0);}
+function setPage(n){page=n;pushPath(shopPath());renderShopList();window.scrollTo(0,0);}
 function shopListHTML(){
  const list=filteredProducts();const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
  if(page>pages)page=pages;
@@ -900,19 +1007,56 @@ function shopHTML(){
    +visibleCats().map(c=>'<button class="chip'+(filterCat===c.id?' on':'')+'" onclick="setCat(\''+c.id+'\')">'+esc(c.emoji||'')+' '+esc(c.name)+'</button>').join('');
  const sortOpts=[['default','Sort: Default'],['low','Price: Low to High'],['high','Price: High to Low'],['newest','Newest'],['rating','Top Rated']];
  const priceOpts=[['all','All Prices'],['0-500','Under Tk 500'],['500-1000','Tk 500 – 1,000'],['1000-2000','Tk 1,000 – 2,000'],['2000+','Tk 2,000+']];
- return '<div class="toolbar toolbar3">'
- +'<select aria-label="Sort" onchange="sortBy=this.value;page=1;renderShopList()">'
+ return '<div class="chips catchips">'+chips+'</div><div class="toolbar toolbar3">'
+ +'<select aria-label="Sort" onchange="sortBy=this.value;page=1;syncShopURL();renderShopList()">'
  +sortOpts.map(o=>'<option value="'+o[0]+'"'+(sortBy===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'
- +'<select aria-label="Price range" onchange="priceRange=this.value;page=1;renderShopList()">'
+ +'<select aria-label="Price range" onchange="priceRange=this.value;page=1;syncShopURL();renderShopList()">'
  +priceOpts.map(o=>'<option value="'+o[0]+'"'+(priceRange===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'
- +'<div class="pricerow"><input type="number" min="0" inputmode="numeric" placeholder="Min price" value="'+esc(priceMin)+'" onchange="priceMin=this.value;page=1;renderShopList()">'
- +'<span>—</span><input type="number" min="0" inputmode="numeric" placeholder="Max price" value="'+esc(priceMax)+'" onchange="priceMax=this.value;page=1;renderShopList()"></div>'
+ +'<div class="pricerow"><input type="number" min="0" inputmode="numeric" placeholder="Min price" value="'+esc(priceMin)+'" onchange="priceMin=this.value;page=1;syncShopURL();renderShopList()">'
+ +'<span>—</span><input type="number" min="0" inputmode="numeric" placeholder="Max price" value="'+esc(priceMax)+'" onchange="priceMax=this.value;page=1;syncShopURL();renderShopList()"></div>'
  +(visibleSubs().length>1?'<div class="chips subchips"><button class="chip'+(filterSub==='all'?' on':'')+'" onclick="setSub(\'all\')">All Types</button>'+visibleSubs().map(v=>'<button class="chip'+(filterSub===v?' on':'')+'" onclick="setSub(this.dataset.v)" data-v="'+esc(v)+'">'+esc(v)+'</button>').join('')+'</div>':'')
  +'<div id="shopList">'+shopListHTML()+'</div>';
 }
+
+function shopHeadHTML(){
+ const s=settings();
+ if(searchQ){
+  const n=filteredProducts().length;
+  return '<section class="catbanner" data-cat="search"><nav class="crumbs"><a href="/">Home</a> › <span>Search</span></nav>'
+  +'<h1>Results for “'+esc(searchQ)+'”</h1><p>'+bn(n)+' product'+(n===1?'':'s')+' found · Cash on Delivery all over Bangladesh</p></section>';
+ }
+ const cat=filterCat==='all'?null:catObj(filterCat);
+ if(!cat){
+  return '<section class="catbanner" data-cat="all"><nav class="crumbs"><a href="/">Home</a> › <span>Shop</span></nav>'
+  +'<h1>All Products</h1><p>'+bn(activeProducts().length)+' products · Inside Dhaka '+tk(s.deliveryInside)+' · Outside Dhaka '+tk(s.deliveryOutside)+' · Cash on Delivery</p></section>';
+ }
+ const inCat=activeProducts().filter(p=>p.category===cat.id);
+ const n=filterSub==='all'?inCat.length:inCat.filter(p=>(p.subcategory||'')===filterSub).length;
+ return '<section class="catbanner" data-cat="'+esc(cat.id)+'"><nav class="crumbs"><a href="/">Home</a> › <a href="/category/'+esc(cat.id)+'">'+esc(cat.name)+'</a>'
+ +(filterSub!=='all'?' › <span>'+esc(filterSub)+'</span>':'')+'</nav>'
+ +'<h1>'+esc(cat.emoji||'')+' '+esc(filterSub!=='all'?filterSub:cat.name)+'</h1>'
+ +'<p>'+bn(n)+' product'+(n===1?'':'s')+' · Cash on Delivery · Home delivery all over Bangladesh</p></section>';
+}
+function cartHTML(){
+ if(!DB.cart.length)return '<main class="cartpage"><div class="pagehead"><nav class="crumbs"><a href="/">Home</a> › <span>Cart</span></nav><h1>Your Cart</h1><p>Cash on Delivery · No account needed</p></div>'
+  +'<div class="empty"><span class="eicon">🛒</span>Your cart is empty<br><button class="btn" onclick="go(\'shop\')">Shop Now</button></div></main>';
+ const count=DB.cart.reduce((s2,i)=>s2+i.qty,0);const sub=cartSubtotal(),fee=deliveryFee();
+ return '<main class="cartpage"><div class="pagehead"><nav class="crumbs"><a href="/">Home</a> › <span>Cart</span></nav><h1>Your Cart</h1><p>'+bn(count)+' item'+(count>1?'s':'')+' · Pay cash when you receive your product</p></div>'
+ +DB.cart.map((i,idx)=>cartItemHTML(i,idx,'checkout')).join('')
+ +'<div class="total" style="margin-top:14px"><div><span>Subtotal</span><b>'+tk(sub)+'</b></div>'
+ +'<div><span>Delivery ('+(deliveryZone==='inside'?'Inside Dhaka':'Outside Dhaka')+')</span><b>'+tk(fee)+'</b></div>'
+ +'<div style="font-size:18px"><span>Total</span><b>'+tk(sub+fee)+'</b></div></div>'
+ +'<p class="info" style="margin:8px 0">Delivery area is confirmed at checkout.</p>'
+ +'<button class="bigbtn" onclick="go(\'checkout\')"><span>Proceed to Checkout</span><span class="arr">›</span></button>'
+ +'<button class="btn btn2" onclick="go(\'shop\')">Continue Shopping</button></main>';
+}
+function notFoundHTML(){
+ return '<main><div class="pagehead"><nav class="crumbs"><a href="/">Home</a> › <span>Not found</span></nav><h1>Page Not Found</h1><p>This product or page may have moved.</p></div>'
+ +'<div class="empty"><span class="eicon">🔍</span>Sorry, we could not find that page.<br><button class="btn" onclick="go(\'shop\')">View All Products</button></div></main>';
+}
 function renderShopList(){const el=document.getElementById('shopList');if(el)el.innerHTML=shopListHTML();}
-function setCat(id){filterCat=id;filterSub='all';page=1;render();}
-function setSub(v){filterSub=v;page=1;render();}
+function setCat(id){navCat(id);}
+function setSub(v){filterSub=v;page=1;view='shop';pushPath(shopPath());render();}
 function visibleSubs(){const act=activeProducts().filter(p=>filterCat==='all'||p.category===filterCat);const seen=[];act.forEach(p=>{if(p.subcategory&&!seen.includes(p.subcategory))seen.push(p.subcategory);});return seen;}
 function sectionGrid(title,list){
  const secHead='<div class="sechead"><h2>'+title+'</h2><a onclick="go(\'shop\')">See All ›</a></div>';
@@ -1014,15 +1158,16 @@ function buyNow(id){
 function openProduct(id){
  const p=prod(id);if(!p||p.active===false)return;curProduct=id;
  selSize=p.sizes[0]||'';selColor=p.colors[0]||'';selQty=1;selRating=5;selImg=0;
- renderModal();
- const ov=document.getElementById('overlay');if(ov)ov.classList.add('open');
+ view='product';filterCat=p.category;filterSub='all';searchQ='';
+ pushPath('/product/'+encodeURIComponent(p.slug||p.id));
+ closeModal();closeCart();render();window.scrollTo(0,0);
 }
 function closeModal(){const ov=document.getElementById('overlay');if(ov)ov.classList.remove('open');}
 function galleryImgs(p){const imgs=(Array.isArray(p.images)&&p.images.length?p.images:[p.image]).map(imgValue);return imgs.length?imgs:[IMG_SWEAT];}
 function colorHex(c){const k=String(c).toLowerCase();if(k.includes('black'))return '#222222';if(k.includes('maroon'))return '#7f1d2d';if(k.includes('white'))return '#f9fafb';if(k.includes('brown'))return '#92400e';if(k.includes('blue'))return '#1d4ed8';if(k.includes('green'))return '#166534';if(k.includes('grey')||k.includes('gray'))return '#9ca3af';return '#FF6B00';}
 function pickColor(c){selColor=c;const p=prod(curProduct);if(p){const i=(p.colors||[]).indexOf(c);if(i>=0&&p.images&&p.images[i])selImg=i;}renderModal();}
-function renderModal(){
- const p=prod(curProduct);if(!p)return;
+function productDetailHTML(p){
+ if(!p)return '';
  const revs=DB.reviews.filter(r=>r.productId===p.id).slice().reverse();
  const imgs=galleryImgs(p);if(selImg>=imgs.length)selImg=0;
  const wished=DB.wishlist.includes(p.id);
@@ -1044,13 +1189,12 @@ function renderModal(){
   ['Delivery','Inside Dhaka '+tk(settings().deliveryInside)+' · Outside Dhaka '+tk(settings().deliveryOutside)],
   ['Payment','Cash on Delivery']
  ];
- document.getElementById('modal').innerHTML=
- '<div class="mh-product"><div class="ptop"><button class="pback" onclick="closeModal()" aria-label="Back">‹</button><h2>Product Details</h2>'
+ return '<div class="mh-product"><div class="ptop"><button class="pback" onclick="navCat(\''+p.category+'\')" aria-label="Back to category">‹</button><h2>Product Details</h2>'
  +'<button class="pwish'+(wished?' on':'')+'" onclick="toggleWish(\''+p.id+'\');renderModal()" aria-label="Wishlist">'+(wished?'♥':'♡')+'</button></div>'
- +'<div class="pimgwrap"><span class="pbadge stock"><i></i>'+(p.stock>0?'In Stock':'Out of Stock')+'</span><span class="pbadge cod">Cash on Delivery</span>'
+ +'<div class="pgrid"><div class="pmedia"><div class="pimgwrap"><span class="pbadge stock"><i></i>'+(p.stock>0?'In Stock':'Out of Stock')+'</span><span class="pbadge cod">Cash on Delivery</span>'
  +'<img decoding="async" src="'+imgs[selImg]+'" alt="'+esc(p.name)+' — MegaHaat"></div>'
  +(imgs.length>1?'<div class="thumbs">'+imgs.map((im,i)=>'<button class="thumb'+(selImg===i?' on':'')+'" onclick="selImg='+i+';renderModal()" aria-label="Photo '+(i+1)+'"><img loading="lazy" decoding="async" src="'+im+'" alt="'+esc(p.name)+' photo '+(i+1)+'"></button>').join('')+'</div>':'')
- +'<div class="mh-title"><div class="cat">'+esc(catName(p.category))+(p.subcategory?' · '+esc(p.subcategory):'')+'</div><h2>'+esc(p.name)+'</h2>'+starsHTML(p.id)
+ +'</div><div class="pinfo"><div class="mh-title"><div class="cat">'+esc(catName(p.category))+(p.subcategory?' · '+esc(p.subcategory):'')+'</div><h2>'+esc(p.name)+'</h2>'+starsHTML(p.id)
  +'<div class="mh-price-row">'+priceHTML(p)
  +'<span class="mh-badge '+(p.stock>0?'stock':'out')+'">'+(p.stock>0?'In Stock':'Out of Stock')+'</span>'
  +'<span class="mh-badge cod">Cash on Delivery</span></div></div>'
@@ -1060,7 +1204,7 @@ function renderModal(){
  +'<div class="mh-sel-label"><b>Quantity</b><span>'+bn(selQty)+' pcs</span></div>'
  +'<div class="mh-qty-row"><div class="stepper"><button onclick="selQty=Math.max(1,selQty-1);renderModal()" aria-label="Decrease quantity">−</button><b>'+bn(selQty)+'</b><button onclick="selQty=Math.min('+Math.max(1,p.stock)+',selQty+1);renderModal()" aria-label="Increase quantity">+</button></div>'
  +'<span class="mh-stock-note">'+(p.stock>0?bn(p.stock)+' pcs available':'Out of Stock')+'</span></div>'
- +'<div class="mh-summary">Selected: '+selParts.join(' · ')+'<br>Total: <b>'+tk(sellPrice(p)*selQty)+'</b> + delivery charge</div>'
+ +'<div class="mh-summary">Selected: '+selParts.join(' · ')+'<br>Total: <b>'+tk(sellPrice(p)*selQty)+'</b> + delivery charge</div></div></div>'
  +'<section class="mh-spec"><h3>Product Details</h3>'
  +(p.description?'<p class="mh-desc">'+esc(p.description)+'</p>':'')
  +'<div class="mh-spec-rows">'+specRows.map(r=>'<div><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('')+'</div>'
@@ -1076,8 +1220,22 @@ function renderModal(){
  +'<button class="btn" type="submit">Submit Review</button></form></section>'
  +(related.length?'<h2>Related Products</h2><div class="grid relatedgrid">'+related.map(cardHTML).join('')+'</div>':'')
  +'<div class="psticky"><button class="sharebtn" onclick="shareProduct()" aria-label="Share product" title="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button>'
- +'<button class="addbar" '+(p.stock<=0?'disabled':'')+' onclick="addToCart(curProduct,selSize,selColor,selQty);closeModal()"><span>Add to Cart</span><span>'+tk(sellPrice(p)*selQty)+'</span></button>'
+ +'<button class="addbar" '+(p.stock<=0?'disabled':'')+' onclick="addToCart(curProduct,selSize,selColor,selQty)"><span>Add to Cart</span><span>'+tk(sellPrice(p)*selQty)+'</span></button>'
  +'<button class="buybar" '+(p.stock<=0?'disabled':'')+' onclick="buyNow()">Buy Now</button></div></div>';
+}
+function renderModal(){
+ const p=prod(curProduct);if(!p)return;
+ if(view==='product'){
+  const el=document.getElementById('productPage');
+  if(el){const y=window.scrollY;el.innerHTML=productDetailHTML(p);window.scrollTo(0,y);return;}
+ }
+ document.getElementById('modal').innerHTML=productDetailHTML(p);
+}
+function productPageHTML(){
+ const p=prod(curProduct);if(!p||p.active===false)return notFoundHTML();
+ return '<main class="productpage"><nav class="crumbs"><a href="/">Home</a> › <a href="/category/'+esc(p.category)+'">'+esc(catName(p.category))+'</a>'
+ +(p.subcategory?' › <a href="/category/'+esc(p.category)+'/'+slugify(p.subcategory)+'">'+esc(p.subcategory)+'</a>':'')
+ +' › <span>'+esc(p.name)+'</span></nav><div id="productPage">'+productDetailHTML(p)+'</div></main>';
 }
 function submitReview(e){
  e.preventDefault();
@@ -1130,7 +1288,7 @@ function checkoutRemove(idx){preserveCheckout(()=>{DB.cart.splice(idx,1);save();
 // ---------- Wishlist / Checkout / Tracking ----------
 function wishlistHTML(){
  const list=DB.wishlist.map(prod).filter(p=>p&&p.active!==false);
- return '<main><h2>My Wishlist ♥</h2>'
+ return '<main><div class="pagehead"><nav class="crumbs"><a href="/">Home</a> › <span>Wishlist</span></nav><h1>My Wishlist ♥</h1><p>Products you saved for later · Cash on Delivery</p></div>'
  +(list.length?'<div class="grid">'+list.map(cardHTML).join('')+'</div>':'<div class="empty"><span class="eicon">♡</span>Your wishlist is empty.<br><button class="btn" onclick="go(\'shop\')">Shop Now</button></div>')
  +'</main>';
 }
@@ -1160,7 +1318,7 @@ function checkoutHTML(){
  +'<div class="mh-codline">✓ Cash on Delivery — check your product, then pay.</div>'
  +'<div class="costicky"><div class="total" id="coTotal"></div>'
  +'<button class="bigbtn" type="submit" id="placeOrderBtn"><span id="placeOrderTxt">Place Order</span><span class="arr">›</span></button>'
- +'<p class="mh-terms">By placing this order you agree to our <a href="#terms">Terms</a> &amp; <a href="#return-policy">Return Policy</a>.</p></div>'
+ +'<p class="mh-terms">By placing this order you agree to our <a href="/terms">Terms</a> &amp; <a href="/return-policy">Return Policy</a>.</p></div>'
  +'</form></main>';
 }
 function onDistrictChange(){
@@ -1251,7 +1409,7 @@ function placeOrder(e){
  return false;
 }
 function showOrderSuccess(order){
- view='success';history.replaceState(null,'','#success');
+ view='success';pushPath('/order-success',true);document.body.dataset.view='success';setPageTitle('Order Placed');
  document.getElementById('app').innerHTML='<main><div class="panel" style="text-align:center;padding:34px 20px">'
  +'<div class="steps"><span class="on"><i>✓</i>Cart</span><span class="line"></span><span class="on"><i>✓</i>Details</span><span class="line"></span><span class="on"><i>✓</i>Done</span></div>'
  +'<div class="checkanim" style="width:84px;height:84px;margin:6px auto 16px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-size:46px;line-height:84px;font-weight:800;box-shadow:0 12px 30px rgba(22,163,74,.35)">✓</div>'
@@ -1313,7 +1471,7 @@ function trackOrder(){
 function policyWrap(title,body){
  return '<main class="policy"><h1>'+title+'</h1><p class="pdate">MegaHaat · megahaat.top</p><div class="pcard">'+body
  +'<h2>Contact</h2><p>WhatsApp / Phone: <a href="https://wa.me/'+WA+'" target="_blank" rel="noopener">'+esc(settings().phone)+'</a></p></div>'
- +'<div class="plink"><a href="#return-policy">Return &amp; Refund</a><a href="#privacy">Privacy Policy</a><a href="#terms">Terms</a><a href="#shop">Shop Now</a></div></main>';
+ +'<div class="plink"><a href="/return-policy">Return &amp; Refund</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a><a href="/shop">Shop Now</a></div></main>';
 }
 function returnPolicyHTML(){
  return policyWrap('Return &amp; Refund Policy',
@@ -1342,8 +1500,8 @@ function termsHTML(){
 // ---------- Router ----------
 function renderNavCats(){
  const el=document.getElementById('navCats');if(!el)return;
- el.innerHTML='<button class="navcat'+(filterCat==='all'&&view==='shop'?' on':'')+'" data-c="all" onclick="navCat(\'all\')">All Products</button>'
-  +visibleCats().map(c=>'<button class="navcat'+(filterCat===c.id&&view==='shop'?' on':'')+'" data-c="'+c.id+'" onclick="navCat(\''+c.id+'\')">'+esc(c.name)+'</button>').join('')
+ el.innerHTML='<button class="navcat'+(filterCat==='all'&&view==='shop'&&!searchQ?' on':'')+'" data-c="all" onclick="navCat(\'all\')">All Products</button>'
+  +visibleCats().map(c=>'<button class="navcat'+(filterCat===c.id&&(view==='shop'||view==='product')?' on':'')+'" data-c="'+c.id+'" onclick="navCat(\''+c.id+'\')">'+esc(c.name)+'</button>').join('')
  +'<button class="navcat" onclick="go(\'track\')">Order Tracking</button>';
 }
 function render(){
@@ -1354,35 +1512,41 @@ function render(){
  if(fd)fd.innerHTML='Inside Dhaka '+tk(settings().deliveryInside)+' · Outside Dhaka '+tk(settings().deliveryOutside)+'<br>Cash on Delivery';
  const fp=document.getElementById('footPhone');
  if(fp)fp.textContent=settings().phone;
- document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ document.body.dataset.view=view;
+ document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view||(view==='product'&&b.dataset.v==='shop')));
  const gs=document.getElementById('globalSearch');
  if(gs&&document.activeElement!==gs)gs.value=searchQ;
  const app=document.getElementById('app');
- if(view==='home')app.innerHTML=homeHTML();
+ if(view==='home'){app.innerHTML=homeHTML();setPageTitle('');}
  else if(view==='shop'){
+  app.innerHTML='<main><div id="shopHead">'+shopHeadHTML()+'</div>'+shopHTML()+'</main>';
   const cat=filterCat==='all'?null:catObj(filterCat);
-  app.innerHTML='<main><h2>'+(cat?esc(cat.emoji||'')+' '+esc(cat.name):'All Products')+'</h2>'+shopHTML()+'</main>';
+  setPageTitle(searchQ?('Search: '+searchQ):(cat?((filterSub!=='all'?filterSub+' — ':'')+cat.name):'All Products'));
  }
- else if(view==='wishlist')app.innerHTML=wishlistHTML();
- else if(view==='checkout'){app.innerHTML=checkoutHTML();updateCheckoutTotal();}
- else if(view==='track')app.innerHTML=trackHTML();
- else if(view==='return-policy')app.innerHTML=returnPolicyHTML();
- else if(view==='privacy')app.innerHTML=privacyHTML();
- else if(view==='terms')app.innerHTML=termsHTML();
- else app.innerHTML=homeHTML();
+ else if(view==='product'){app.innerHTML=productPageHTML();const pp=prod(curProduct);setPageTitle(pp?pp.name:'Product');}
+ else if(view==='cart'){app.innerHTML=cartHTML();setPageTitle('Your Cart');}
+ else if(view==='wishlist'){app.innerHTML=wishlistHTML();setPageTitle('My Wishlist');}
+ else if(view==='checkout'){app.innerHTML=checkoutHTML();updateCheckoutTotal();setPageTitle('Checkout');}
+ else if(view==='track'){app.innerHTML=trackHTML();setPageTitle('Order Tracking');}
+ else if(view==='return-policy'){app.innerHTML=returnPolicyHTML();setPageTitle('Return & Refund Policy');}
+ else if(view==='privacy'){app.innerHTML=privacyHTML();setPageTitle('Privacy Policy');}
+ else if(view==='terms'){app.innerHTML=termsHTML();setPageTitle('Terms & Conditions');}
+ else if(view==='notfound'){app.innerHTML=notFoundHTML();setPageTitle('Page Not Found');}
+ else{app.innerHTML=homeHTML();setPageTitle('');}
  if(view==='home'){slideIdx=0;slideGo(0);slideAuto();flashTick();clearInterval(flashTimerInt);flashTimerInt=setInterval(flashTick,1000);}
  else{clearInterval(slideTimer);clearInterval(flashTimerInt);}
 }
-function routeFromHash(){
- const h=(location.hash||'#home').slice(1);
- if(h.indexOf('product/')===0){view='home';render();const key=decodeURIComponent(h.slice(8));const pr=DB.products.find(x=>x.slug===key||x.id===key);if(pr)openProduct(pr.id);return;}
- view=['home','shop','wishlist','checkout','track','return-policy','privacy','terms'].includes(h)?h:'home';
- render();
-}
-window.addEventListener('hashchange',routeFromHash);
+function routeFromHash(){applyRoute();}
+window.addEventListener('popstate',applyRoute);
+window.addEventListener('hashchange',function(){if(location.hash&&location.hash.length>1)applyRoute();});
+document.addEventListener('click',function(e){
+ const a=e.target&&e.target.closest?e.target.closest('a[href^="/"]'):null;
+ if(!a||a.target==='_blank')return;
+ e.preventDefault();pushPath(a.getAttribute('href'));applyRoute();
+});
 const overlayEl=document.getElementById('overlay');
 if(overlayEl&&overlayEl.addEventListener)overlayEl.addEventListener('click',function(e){if(e.target===this)closeModal();});
-save();routeFromHash();
+save();applyRoute();
 /* Admin-panel published products: merged from products-extra.json (extra wins on slug/id). */
 (function(){
  try{
@@ -1399,7 +1563,7 @@ save();routeFromHash();
      else{DB.products.push(p);}
      changed=true;
     });
-    if(changed){try{normalizeDB();}catch(e){} render();}
+    if(changed){try{normalizeDB();}catch(e){} if(view==='notfound')applyRoute();else render();}
    }).catch(function(){});
  }catch(e){}
 })();

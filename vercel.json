@@ -1,5 +1,1 @@
-{
-  "rewrites": [
-    { "source": "/((?!.*\\.(?:html|xml|txt|json|jpg|jpeg|png|webp|svg|ico|css|js)$).*)", "destination": "/index.html" }
-  ]
-}
+{"functions":{"api/product-page.js":{"includeFiles":"index.html"}},"rewrites":[{"destination":"/api/product-page?slug=:slug","source":"/product/:slug"},{"destination":"/index.html","source":"/((?!.*\\.(?:html|xml|txt|json|jpg|jpeg|png|webp|svg|ico|css|js)$).*)"}]}

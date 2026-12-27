@@ -771,7 +771,7 @@ const IMG_SWEAT="data:image/webp;base64,/fallback-sweat.webp";
 const IMG_HOODIE2="data:image/webp;base64,/fallback-hoodie2.webp";
 const IMG_HOODIE="data:image/webp;base64,/fallback-hoodie.webp";
 const WA="8801964182265";
-const KEY="megahaat_v106";
+const KEY="megahaat_v107";
 const ORDER_EMAIL="gmrony135@gmail.com";
 const PAGE_SIZE=24;
 const CATEGORIES=[
@@ -1162,7 +1162,7 @@ function homeHTML(){
  const reviewsHTML=secHead('💬 Customer Reviews')+(homeRevs.length
   ?'<div class="revgrid">'+homeRevs.map(r=>{const pr=prod(r.productId);return '<div class="revcard"><div class="revstars">'+'★'.repeat(Math.max(1,Math.min(5,Number(r.rating)||5)))+'</div><p>'+esc(r.comment||'')+'</p><b>'+esc(r.name||'Customer')+'</b>'+(pr?'<span>'+esc(pr.name)+'</span>':'')+'</div>';}).join('')+'</div>'
   :'<div class="revempty"><b>⭐⭐⭐⭐⭐</b><p>No reviews yet — we only publish real customer reviews. Order with confidence:</p><div class="trustpoints"><span>✅ Check product before you pay</span><span>💵 Cash on Delivery</span><span>↩️ Easy return for damaged/wrong items</span><span>📞 Phone confirmation before dispatch</span></div><button class="btn" onclick="go(\'shop\')">Shop Now</button></div>');
- return slider
+ return '<div onclick="go(\'shop\')" role="button" aria-label="MegaHaat — Shop Now" style="cursor:pointer;margin:10px 12px 4px;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(17,24,39,.22)"><img fetchpriority="high" decoding="async" width="1640" height="924" src="/cover-banner.jpg" alt="MegaHaat — Shop Smart, Live Better. Cash on Delivery" style="width:100%;height:auto;display:block"></div>'+slider
  +'<main id="products">'
  +'<div class="truststrip"><div><b>💵</b><span>Cash on Delivery</span></div><div><b>🚚</b><span>Home Delivery</span></div><div><b>↩️</b><span>Easy Return</span></div><div><b>⚡</b><span>No Account Needed</span></div></div>'
  +secHead('Shop by Categories')+'<div class="cattiles">'+catTiles+'</div>'

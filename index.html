@@ -771,7 +771,7 @@ const IMG_SWEAT="data:image/webp;base64,/fallback-sweat.webp";
 const IMG_HOODIE2="data:image/webp;base64,/fallback-hoodie2.webp";
 const IMG_HOODIE="data:image/webp;base64,/fallback-hoodie.webp";
 const WA="8801964182265";
-const KEY="megahaat_v99";
+const KEY="megahaat_v100";
 const ORDER_EMAIL="gmrony135@gmail.com";
 const PAGE_SIZE=24;
 const CATEGORIES=[
@@ -891,6 +891,7 @@ function visibleCats(){const act=DB.products.filter(p=>p.active!==false);return 
 function catName(id){const c=catObj(id);return c?c.name:"";}
 function prod(id){return DB.products.find(p=>p.id===id);}
 function activeProducts(){return DB.products.filter(p=>p.active!==false);}
+function newestFirst(list){const idx=new Map(DB.products.map((p,i)=>[p.id,i]));return list.slice().sort((a,b)=>((new Date(b.createdAt||0)-new Date(a.createdAt||0))||((idx.get(b.id)||0)-(idx.get(a.id)||0))));}
 function sellPrice(p){return Number(p.discountPrice!=null?p.discountPrice:p.price)||0;}
 function regPrice(p){return Number(p.regularPrice!=null?p.regularPrice:sellPrice(p))||sellPrice(p);}
 function discountPct(p){const r=regPrice(p),s=sellPrice(p);return r>s&&r>0?Math.round((r-s)/r*100):0;}
@@ -1026,8 +1027,8 @@ function filteredProducts(){
  if(priceMax!==''&&!isNaN(Number(priceMax)))list=list.filter(p=>sellPrice(p)<=Number(priceMax));
  if(sortBy==='low')list.sort((a,b)=>sellPrice(a)-sellPrice(b));
  else if(sortBy==='high')list.sort((a,b)=>sellPrice(b)-sellPrice(a));
- else if(sortBy==='newest')list.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
  else if(sortBy==='rating')list.sort((a,b)=>ratingAvg(b.id)-ratingAvg(a.id));
+ else list=newestFirst(list);
  return list;
 }
 function paginationHTML(total){
@@ -1051,7 +1052,7 @@ function shopListHTML(){
 function shopHTML(){
  const chips='<button class="chip'+(filterCat==='all'?' on':'')+'" onclick="setCat(\'all\')">All Products</button>'
    +visibleCats().map(c=>'<button class="chip'+(filterCat===c.id?' on':'')+'" onclick="setCat(\''+c.id+'\')">'+esc(c.emoji||'')+' '+esc(c.name)+'</button>').join('');
- const sortOpts=[['default','Sort: Default'],['low','Price: Low to High'],['high','Price: High to Low'],['newest','Newest'],['rating','Top Rated']];
+ const sortOpts=[['default','Sort: Newest First'],['low','Price: Low to High'],['high','Price: High to Low'],['newest','Newest'],['rating','Top Rated']];
  const priceOpts=[['all','All Prices'],['0-500','Under Tk 500'],['500-1000','Tk 500 – 1,000'],['1000-2000','Tk 1,000 – 2,000'],['2000+','Tk 2,000+']];
  return '<div class="chips catchips">'+chips+'</div><div class="toolbar toolbar3">'
  +'<select aria-label="Sort" onchange="sortBy=this.value;page=1;syncShopURL();renderShopList()">'
@@ -1126,7 +1127,7 @@ function subscribeNewsletter(e){
  return false;
 }
 function homeHTML(){
- const b=DB.banner||{};const act=activeProducts();
+ const b=DB.banner||{};const act=newestFirst(activeProducts());
  const p1=act[0],p2=act[1]||act[0];
  const s=settings();
  const slides=[
@@ -1149,7 +1150,7 @@ function homeHTML(){
  const featured=act.filter(p=>p.featured);const featuredList=featured.length?featured:act;
  const soldQty={};DB.orders.forEach(o=>{(o.items||[]).forEach(it=>{soldQty[it.productId]=(soldQty[it.productId]||0)+(Number(it.qty)||0);});});
  const best=act.slice().sort((a,b2)=>((soldQty[b2.id]||0)-(soldQty[a.id]||0))||(ratingAvg(b2.id)-ratingAvg(a.id)));
- const newest=act.slice().sort((a,b2)=>new Date(b2.createdAt)-new Date(a.createdAt));
+ const newest=act;
  const recommended=act.slice().sort((a,b2)=>(ratingAvg(b2.id)-ratingAvg(a.id))||((b2.featured?1:0)-(a.featured?1:0)));
  const secHead=t=>'<div class="sechead"><h2>'+t+'</h2><a onclick="go(\'shop\')">See All ›</a></div>';
  const offers=discounted.length
@@ -1165,12 +1166,12 @@ function homeHTML(){
  +'<main id="products">'
  +'<div class="truststrip"><div><b>💵</b><span>Cash on Delivery</span></div><div><b>🚚</b><span>Home Delivery</span></div><div><b>↩️</b><span>Easy Return</span></div><div><b>⚡</b><span>No Account Needed</span></div></div>'
  +secHead('Shop by Categories')+'<div class="cattiles">'+catTiles+'</div>'
+ +sectionGrid('🆕 New Arrivals',newest)
  +sectionGrid('⭐ Featured Products',featuredList)
  +'<div class="flashhead"><h2>⚡ Flash Sale</h2><div class="timer" id="flashTimer"><b>00</b><i>:</i><b>00</b><i>:</i><b>00</b></div></div>'
  +(flash.length?'<div class="hscroll">'+flash.slice(0,12).map(cardHTML).join('')+'</div>':emptyHTML('No products yet. New items coming soon.'))
  +sectionGrid('🔥 Trending Products',recommended)
  +sectionGrid('🏆 Best Sellers',best)
- +sectionGrid('🆕 New Arrivals',newest)
  +secHead('🎁 Special Offers')+offers
  +'<section class="newsletter"><h2>Newsletter</h2><p>Get new arrivals and special offers in your inbox.</p>'
  +'<form onsubmit="return subscribeNewsletter(event)"><input id="nlEmail" type="email" placeholder="Your email address" aria-label="Email address">'
@@ -1219,7 +1220,7 @@ function productDetailHTML(p){
  const wished=DB.wishlist.includes(p.id);
  const isDesign=p.colors.some(c=>/design/i.test(c));
  const variantLabel=isDesign?'Design':'Color';
- const related=activeProducts().filter(x=>x.category===p.category&&x.id!==p.id).slice(0,4);
+ const related=newestFirst(activeProducts().filter(x=>x.category===p.category&&x.id!==p.id)).slice(0,4);
  const colorUI=!p.colors.length?'':(isDesign
   ?'<div class="opts">'+p.colors.map(c=>'<button class="opt'+(selColor===c?' on':'')+'" onclick="pickColor(this.dataset.c)" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>'
   :'<div class="colorcircles">'+p.colors.map(c=>'<button class="ccirc'+(selColor===c?' on':'')+'" onclick="pickColor(this.dataset.c)" data-c="'+esc(c)+'"><i style="background:'+colorHex(c)+'"></i><span>'+esc(c)+'</span></button>').join('')+'</div>');

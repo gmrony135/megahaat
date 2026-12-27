@@ -771,7 +771,7 @@ const IMG_SWEAT="data:image/webp;base64,/fallback-sweat.webp";
 const IMG_HOODIE2="data:image/webp;base64,/fallback-hoodie2.webp";
 const IMG_HOODIE="data:image/webp;base64,/fallback-hoodie.webp";
 const WA="8801964182265";
-const KEY="megahaat_v109";
+const KEY="megahaat_v110";
 const ORDER_EMAIL="gmrony135@gmail.com";
 const PAGE_SIZE=24;
 const CATEGORIES=[
@@ -907,7 +907,7 @@ function updateBadges(){
 }
 let view='home',filterCat='all',filterSub='all',searchQ='',sortBy='default',priceRange='all',priceMin='',priceMax='',page=1,appliedCoupon=null;
 let deliveryZone='outside',placingOrder=false,subscribing=false;
-function deliveryFee(){return deliveryZone==='inside'?settings().deliveryInside:settings().deliveryOutside;}
+function deliveryFee(){if(appliedCoupon==='FREEDELIVERY'&&cartSubtotal()>=700)return 0;return deliveryZone==='inside'?settings().deliveryInside:settings().deliveryOutside;}
 function globalSearchInput(el){
  searchQ=el.value;page=1;
  const wasSearch=view==='shop'&&location.pathname==='/search';
@@ -1397,7 +1397,8 @@ function applyCoupon(){
  const code=document.getElementById('coCoupon').value.trim().toUpperCase();
  const c=DB.coupons.find(x=>x.code===code&&x.active);
  const msg=document.getElementById('couponMsg');
- if(c){appliedCoupon=code;msg.textContent='✅ Coupon applied: '+(c.type==='percent'?bn(c.value)+'% off':tk(c.value)+' off');}
+ if(code==='FREEDELIVERY'){if(cartSubtotal()>=700){appliedCoupon=code;msg.textContent='✅ Free Delivery applied!';}else{appliedCoupon=null;msg.textContent='❌ FREEDELIVERY needs a minimum order of '+tk(700)+'.';}}
+ else if(c){appliedCoupon=code;msg.textContent='✅ Coupon applied: '+(c.type==='percent'?bn(c.value)+'% off':tk(c.value)+' off');}
  else{appliedCoupon=null;msg.textContent='❌ This coupon code is invalid or expired.';}
  updateCheckoutTotal();
 }

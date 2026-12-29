@@ -1340,7 +1340,7 @@ function wishlistHTML(){
  +'</main>';
 }
 function couponDiscount(sub){
- if(appliedCoupon==='FRIEND100')return Math.min(sub,100);
+ if(appliedCoupon==='FRIEND100'||appliedCoupon==='MEGA100')return Math.min(sub,100);
  if(!appliedCoupon)return 0;
  const c=DB.coupons.find(x=>x.code===appliedCoupon&&x.active);
  if(!c)return 0;
@@ -1398,7 +1398,7 @@ function applyCoupon(){
  const code=document.getElementById('coCoupon').value.trim().toUpperCase();
  const c=DB.coupons.find(x=>x.code===code&&x.active);
  const msg=document.getElementById('couponMsg');
- if(code==='FRIEND100'){appliedCoupon=code;msg.textContent='✅ ৳100 OFF applied!';}
+ if(code==='FRIEND100'||code==='MEGA100'){appliedCoupon=code;msg.textContent='✅ ৳100 OFF applied!';}
  else if(code==='FREEDELIVERY'){if(cartSubtotal()>=700){appliedCoupon=code;msg.textContent='✅ Free Delivery applied!';}else{appliedCoupon=null;msg.textContent='❌ FREEDELIVERY needs a minimum order of '+tk(700)+'.';}}
  else if(c){appliedCoupon=code;msg.textContent='✅ Coupon applied: '+(c.type==='percent'?bn(c.value)+'% off':tk(c.value)+' off');}
  else{appliedCoupon=null;msg.textContent='❌ This coupon code is invalid or expired.';}
